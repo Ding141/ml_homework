@@ -1,0 +1,23 @@
+{
+  "variant": "resnet_scratch",
+  "label": "ResNet-18 from scratch",
+  "epoch": 40,
+  "epochs_run": 40,
+  "parameters": 11341321,
+  "seconds": 123.122,
+  "config": {
+    "label": "ResNet-18 from scratch",
+    "stem_kernel": 3,
+    "stage_depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "regularized": true,
+    "balanced": false,
+    "resnet": true,
+    "pretrained": false,
+    "score_weight": 1.0
+  }
+}

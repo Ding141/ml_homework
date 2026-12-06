@@ -1,0 +1,29 @@
+{
+  "variant": "kernel5",
+  "label": "5×5 first convolution",
+  "epoch": 39,
+  "objective": -0.09934111558788572,
+  "accuracy": 0.26666666666666666,
+  "macro_f1": 0.14836336053020205,
+  "mae": 2.2293403148651123,
+  "rmse": 2.6275556087493896,
+  "acc_at_1": 0.24333333333333335,
+  "epochs_run": 40,
+  "parameters": 423433,
+  "seconds": 39.151,
+  "config": {
+    "label": "5×5 first convolution",
+    "stem_kernel": 5,
+    "stage_depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "regularized": false,
+    "balanced": false,
+    "resnet": false,
+    "pretrained": false,
+    "score_weight": 1.0
+  }
+}

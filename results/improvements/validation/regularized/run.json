@@ -1,0 +1,29 @@
+{
+  "variant": "regularized",
+  "label": "Augmentation and regularization",
+  "epoch": 40,
+  "objective": -0.13799891220147972,
+  "accuracy": 0.25333333333333335,
+  "macro_f1": 0.10761150373403663,
+  "mae": 2.210493803024292,
+  "rmse": 2.635558843612671,
+  "acc_at_1": 0.25333333333333335,
+  "epochs_run": 40,
+  "parameters": 421897,
+  "seconds": 43.362,
+  "config": {
+    "label": "Augmentation and regularization",
+    "stem_kernel": 3,
+    "stage_depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "regularized": true,
+    "balanced": false,
+    "resnet": false,
+    "pretrained": false,
+    "score_weight": 1.0
+  }
+}

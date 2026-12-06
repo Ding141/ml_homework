@@ -1,0 +1,29 @@
+{
+  "variant": "balanced",
+  "label": "Regularization and class weights",
+  "epoch": 39,
+  "objective": -0.1193779792556039,
+  "accuracy": 0.25666666666666665,
+  "macro_f1": 0.12735728063495244,
+  "mae": 2.2206172943115234,
+  "rmse": 2.6350083351135254,
+  "acc_at_1": 0.24555555555555555,
+  "epochs_run": 40,
+  "parameters": 421897,
+  "seconds": 44.86,
+  "config": {
+    "label": "Regularization and class weights",
+    "stem_kernel": 3,
+    "stage_depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "regularized": true,
+    "balanced": true,
+    "resnet": false,
+    "pretrained": false,
+    "score_weight": 1.0
+  }
+}

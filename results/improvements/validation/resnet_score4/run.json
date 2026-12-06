@@ -1,0 +1,29 @@
+{
+  "variant": "resnet_score4",
+  "label": "ImageNet ResNet-18, 4× MSE",
+  "epoch": 7,
+  "objective": -0.03517014624747197,
+  "accuracy": 0.30333333333333334,
+  "macro_f1": 0.205305061319743,
+  "mae": 2.1642768383026123,
+  "rmse": 2.578488349914551,
+  "acc_at_1": 0.25222222222222224,
+  "epochs_run": 19,
+  "parameters": 11341321,
+  "seconds": 52.749,
+  "config": {
+    "label": "ImageNet ResNet-18, 4× MSE",
+    "stem_kernel": 3,
+    "stage_depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "regularized": true,
+    "balanced": false,
+    "resnet": true,
+    "pretrained": true,
+    "score_weight": 4.0
+  }
+}

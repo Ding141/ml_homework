@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+runs/
+/datasets/*.zip
+/datasets/*.zip.tmp
+/datasets/fashion10k/
+/datasets/fashion_ex/

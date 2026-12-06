@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "training_images": 8100,
+  "validation_images": 900,
+  "max_epochs": 40,
+  "patience": 40,
+  "variants": [
+    "deep7"
+  ],
+  "device": "NVIDIA GeForce RTX 5090",
+  "precision": "bf16 autocast",
+  "selection": "macro_f1 - mae / 9"
+}

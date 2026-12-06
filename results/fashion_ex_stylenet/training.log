@@ -1,0 +1,51 @@
+/root/miniconda3/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 2 bytes but only got 0.
+  warnings.warn(str(msg))
+/root/miniconda3/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Truncated File Read
+  warnings.warn(str(msg))
+Cached 24,075 train, 2,674 validation, and 1,000 test images in 5.6s
+Four-layer CNN | random initialization | batch=384
+  01/30    1.7s  train loss=1.7884  val acc=0.3343  f1=0.0626  mae=2.2488 *
+  02/30    1.0s  train loss=1.7438  val acc=0.3343  f1=0.0626  mae=2.2303 *
+  03/30    1.0s  train loss=1.7423  val acc=0.3343  f1=0.0626  mae=2.2275 *
+  04/30    1.0s  train loss=1.7427  val acc=0.3343  f1=0.0626  mae=2.2049 *
+  05/30    1.0s  train loss=1.7436  val acc=0.3343  f1=0.0626  mae=2.2278
+  06/30    1.0s  train loss=1.7409  val acc=0.3384  f1=0.0722  mae=2.2047 *
+  07/30    1.0s  train loss=1.7405  val acc=0.3523  f1=0.0987  mae=2.2165 *
+  08/30    1.0s  train loss=1.7373  val acc=0.3474  f1=0.0880  mae=2.2112
+  09/30    1.0s  train loss=1.7368  val acc=0.3463  f1=0.1062  mae=2.2049 *
+  10/30    1.0s  train loss=1.7378  val acc=0.3336  f1=0.0644  mae=2.2220
+  11/30    1.0s  train loss=1.7345  val acc=0.3399  f1=0.0755  mae=2.2214
+  12/30    1.0s  train loss=1.7340  val acc=0.3504  f1=0.1051  mae=2.2107
+  13/30    1.0s  train loss=1.7323  val acc=0.3381  f1=0.0710  mae=2.2060
+  14/30    1.0s  train loss=1.7327  val acc=0.3556  f1=0.1054  mae=2.1997
+  15/30    1.0s  train loss=1.7291  val acc=0.3399  f1=0.1035  mae=2.1963
+  16/30    1.0s  train loss=1.7295  val acc=0.3575  f1=0.1022  mae=2.1996
+  17/30    1.0s  train loss=1.7288  val acc=0.3485  f1=0.1045  mae=2.1976
+  cnn test at epoch 9  loss=2.0679  cross_entropy=1.9832  mse=0.0847  accuracy=0.2480  macro_f1=0.0848  mae=2.1998  rmse=2.6198  acc_at_1=0.2540
+ResNet-18 | random initialization | batch=384
+  01/30    1.6s  train loss=1.7531  val acc=0.3538  f1=0.1083  mae=2.2199 *
+  02/30    1.3s  train loss=1.7241  val acc=0.3437  f1=0.1048  mae=2.2095
+  03/30    1.4s  train loss=1.7159  val acc=0.3534  f1=0.1072  mae=2.1888 *
+  04/30    1.3s  train loss=1.7103  val acc=0.3642  f1=0.1147  mae=2.2142 *
+  05/30    1.3s  train loss=1.7050  val acc=0.3680  f1=0.1075  mae=2.2079
+  06/30    1.4s  train loss=1.6966  val acc=0.3455  f1=0.1268  mae=2.1828 *
+  07/30    1.3s  train loss=1.6886  val acc=0.3609  f1=0.1136  mae=2.1855
+  08/30    1.3s  train loss=1.6741  val acc=0.3650  f1=0.1209  mae=2.2007
+  09/30    1.3s  train loss=1.6603  val acc=0.3755  f1=0.1281  mae=2.1973
+  10/30    1.3s  train loss=1.6443  val acc=0.3560  f1=0.1337  mae=2.1932 *
+  11/30    1.3s  train loss=1.6133  val acc=0.3489  f1=0.1266  mae=2.1724
+  12/30    1.4s  train loss=1.5919  val acc=0.3538  f1=0.1399  mae=2.1826 *
+  13/30    1.3s  train loss=1.5501  val acc=0.3512  f1=0.1431  mae=2.1672 *
+  14/30    1.4s  train loss=1.4965  val acc=0.3392  f1=0.1412  mae=2.1885
+  15/30    1.4s  train loss=1.4293  val acc=0.3227  f1=0.1512  mae=2.1808 *
+  16/30    1.4s  train loss=1.3250  val acc=0.3254  f1=0.1521  mae=2.1734 *
+  17/30    1.4s  train loss=1.2166  val acc=0.3384  f1=0.1620  mae=2.1777 *
+  18/30    1.4s  train loss=1.0793  val acc=0.3063  f1=0.1519  mae=2.1753
+  19/30    1.4s  train loss=0.9395  val acc=0.3194  f1=0.1626  mae=2.1855
+  20/30    1.4s  train loss=0.7779  val acc=0.3059  f1=0.1555  mae=2.1875
+  21/30    1.4s  train loss=0.6459  val acc=0.2767  f1=0.1569  mae=2.1886
+  22/30    1.4s  train loss=0.5308  val acc=0.2812  f1=0.1496  mae=2.1695
+  23/30    1.4s  train loss=0.4390  val acc=0.2734  f1=0.1485  mae=2.1698
+  24/30    1.4s  train loss=0.3649  val acc=0.3089  f1=0.1640  mae=2.2143
+  25/30    1.4s  train loss=0.3059  val acc=0.2730  f1=0.1500  mae=2.1806
+  resnet18 test at epoch 17  loss=2.2926  cross_entropy=2.2104  mse=0.0822  accuracy=0.2710  macro_f1=0.1444  mae=2.1671  rmse=2.5809  acc_at_1=0.2480

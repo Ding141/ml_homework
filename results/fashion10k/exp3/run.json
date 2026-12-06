@@ -1,0 +1,19 @@
+{
+  "experiment": 3,
+  "epochs": 30,
+  "seed": 42,
+  "batch_size": 64,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "train_images": 9000,
+  "test_images": 1000,
+  "parameters": 421897,
+  "device": "NVIDIA GeForce RTX 5090",
+  "precision": "bf16 autocast",
+  "pytorch": "2.7.0+cu128",
+  "cuda": "12.8",
+  "peak_allocated_mib": 814.4,
+  "started_utc": "2026-12-03T14:35:49+00:00",
+  "ended_utc": "2026-12-03T14:36:16+00:00",
+  "seconds": 26.326
+}

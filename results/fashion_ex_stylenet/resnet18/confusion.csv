@@ -1,0 +1,9 @@
+true / predicted,Bohemian,Casual,Chic,Classic,Formal,Sports,Urban,Vintage
+Bohemian,6,50,32,3,0,0,2,18
+Casual,5,133,57,8,1,0,6,27
+Chic,4,95,95,9,0,0,4,16
+Classic,2,58,34,10,0,0,2,21
+Formal,0,15,9,2,0,0,0,2
+Sports,1,8,9,1,0,0,1,0
+Urban,4,58,38,6,0,0,2,9
+Vintage,6,56,44,5,0,0,1,25

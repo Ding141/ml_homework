@@ -1,0 +1,165 @@
+PyTorch 2.7.0+cu128 | cuda | BF16 autocast
+/root/miniconda3/lib/python3.12/site-packages/PIL/TiffImagePlugin.py:950: UserWarning: Corrupt EXIF data.  Expecting to read 2 bytes but only got 0.
+  warnings.warn(str(msg))
+Cached 9000 train and 1000 test images in 2.7s
+Exp 1: Style only | 9000/1000 images
+  01/30    1.4s  train loss=1.8992  test loss=1.8863  cross_entropy=1.8863  accuracy=0.2370  macro_f1=0.0479
+  02/30    0.8s  train loss=1.8876  test loss=1.8897  cross_entropy=1.8897  accuracy=0.2230  macro_f1=0.0456
+  03/30    0.8s  train loss=1.8883  test loss=1.8845  cross_entropy=1.8845  accuracy=0.2370  macro_f1=0.0479
+  04/30    0.9s  train loss=1.8869  test loss=1.8851  cross_entropy=1.8851  accuracy=0.2370  macro_f1=0.0479
+  05/30    0.8s  train loss=1.8852  test loss=1.8903  cross_entropy=1.8903  accuracy=0.2370  macro_f1=0.0479
+  06/30    0.8s  train loss=1.8855  test loss=1.8835  cross_entropy=1.8835  accuracy=0.2370  macro_f1=0.0479
+  07/30    0.8s  train loss=1.8839  test loss=1.8840  cross_entropy=1.8840  accuracy=0.2220  macro_f1=0.0483
+  08/30    0.8s  train loss=1.8838  test loss=1.8817  cross_entropy=1.8817  accuracy=0.2440  macro_f1=0.0650
+  09/30    0.8s  train loss=1.8829  test loss=1.8797  cross_entropy=1.8797  accuracy=0.2450  macro_f1=0.0840
+  10/30    0.8s  train loss=1.8803  test loss=1.8823  cross_entropy=1.8823  accuracy=0.2370  macro_f1=0.0479
+  11/30    0.8s  train loss=1.8778  test loss=1.8843  cross_entropy=1.8843  accuracy=0.2540  macro_f1=0.0849
+  12/30    0.8s  train loss=1.8780  test loss=1.8781  cross_entropy=1.8781  accuracy=0.2490  macro_f1=0.0835
+  13/30    0.8s  train loss=1.8746  test loss=1.8710  cross_entropy=1.8710  accuracy=0.2500  macro_f1=0.0818
+  14/30    0.8s  train loss=1.8729  test loss=1.8702  cross_entropy=1.8702  accuracy=0.2520  macro_f1=0.0866
+  15/30    0.5s  train loss=1.8736  test loss=1.8685  cross_entropy=1.8685  accuracy=0.2530  macro_f1=0.0870
+  16/30    0.4s  train loss=1.8715  test loss=1.8717  cross_entropy=1.8717  accuracy=0.2590  macro_f1=0.0886
+  17/30    0.5s  train loss=1.8685  test loss=1.8668  cross_entropy=1.8668  accuracy=0.2590  macro_f1=0.0986
+  18/30    0.5s  train loss=1.8684  test loss=1.8683  cross_entropy=1.8683  accuracy=0.2580  macro_f1=0.0930
+  19/30    0.4s  train loss=1.8677  test loss=1.8668  cross_entropy=1.8668  accuracy=0.2600  macro_f1=0.0835
+  20/30    0.4s  train loss=1.8673  test loss=1.8646  cross_entropy=1.8646  accuracy=0.2580  macro_f1=0.0890
+  21/30    0.7s  train loss=1.8671  test loss=1.8657  cross_entropy=1.8657  accuracy=0.2570  macro_f1=0.0999
+  22/30    0.4s  train loss=1.8671  test loss=1.8741  cross_entropy=1.8741  accuracy=0.2410  macro_f1=0.0554
+  23/30    0.4s  train loss=1.8625  test loss=1.8650  cross_entropy=1.8650  accuracy=0.2620  macro_f1=0.1120
+  24/30    0.5s  train loss=1.8622  test loss=1.8697  cross_entropy=1.8697  accuracy=0.2570  macro_f1=0.0874
+  25/30    0.6s  train loss=1.8586  test loss=1.8637  cross_entropy=1.8637  accuracy=0.2710  macro_f1=0.1160
+  26/30    0.8s  train loss=1.8598  test loss=1.8639  cross_entropy=1.8639  accuracy=0.2570  macro_f1=0.1109
+  27/30    0.8s  train loss=1.8576  test loss=1.8632  cross_entropy=1.8632  accuracy=0.2590  macro_f1=0.0995
+  28/30    0.8s  train loss=1.8554  test loss=1.8607  cross_entropy=1.8607  accuracy=0.2610  macro_f1=0.1099
+  29/30    0.7s  train loss=1.8549  test loss=1.8616  cross_entropy=1.8616  accuracy=0.2620  macro_f1=0.1055
+  30/30    0.9s  train loss=1.8521  test loss=1.8658  cross_entropy=1.8658  accuracy=0.2690  macro_f1=0.1053
+  Saved /root/dingyj/fashion/results/exp1/final.pt (21.4s)
+Exp 2: Score only | 9000/1000 images
+  01/30    1.0s  train loss=0.0829  test loss=0.0841  mse=0.0841  mae=2.1874  rmse=2.6105  acc_at_1=0.2430
+  02/30    0.6s  train loss=0.0824  test loss=0.0836  mse=0.0836  mae=2.2071  rmse=2.6028  acc_at_1=0.2180
+  03/30    0.7s  train loss=0.0825  test loss=0.0832  mse=0.0832  mae=2.2077  rmse=2.5955  acc_at_1=0.2180
+  04/30    0.9s  train loss=0.0821  test loss=0.0834  mse=0.0834  mae=2.1900  rmse=2.5986  acc_at_1=0.2490
+  05/30    0.9s  train loss=0.0821  test loss=0.0828  mse=0.0828  mae=2.1906  rmse=2.5901  acc_at_1=0.2520
+  06/30    0.9s  train loss=0.0819  test loss=0.0828  mse=0.0828  mae=2.1873  rmse=2.5899  acc_at_1=0.2510
+  07/30    0.8s  train loss=0.0821  test loss=0.0835  mse=0.0835  mae=2.1840  rmse=2.6006  acc_at_1=0.2570
+  08/30    0.9s  train loss=0.0818  test loss=0.0830  mse=0.0830  mae=2.1879  rmse=2.5924  acc_at_1=0.2420
+  09/30    0.8s  train loss=0.0817  test loss=0.0828  mse=0.0828  mae=2.1799  rmse=2.5899  acc_at_1=0.2520
+  10/30    0.9s  train loss=0.0817  test loss=0.0827  mse=0.0827  mae=2.1667  rmse=2.5886  acc_at_1=0.2610
+  11/30    0.5s  train loss=0.0816  test loss=0.0825  mse=0.0825  mae=2.1816  rmse=2.5856  acc_at_1=0.2560
+  12/30    0.4s  train loss=0.0814  test loss=0.0823  mse=0.0823  mae=2.1767  rmse=2.5826  acc_at_1=0.2490
+  13/30    0.4s  train loss=0.0811  test loss=0.0823  mse=0.0823  mae=2.1747  rmse=2.5821  acc_at_1=0.2520
+  14/30    0.6s  train loss=0.0812  test loss=0.0827  mse=0.0827  mae=2.2081  rmse=2.5881  acc_at_1=0.2280
+  15/30    0.6s  train loss=0.0811  test loss=0.0819  mse=0.0819  mae=2.1818  rmse=2.5752  acc_at_1=0.2420
+  16/30    0.6s  train loss=0.0809  test loss=0.0822  mse=0.0822  mae=2.1655  rmse=2.5799  acc_at_1=0.2570
+  17/30    0.5s  train loss=0.0806  test loss=0.0816  mse=0.0816  mae=2.1723  rmse=2.5713  acc_at_1=0.2530
+  18/30    0.5s  train loss=0.0806  test loss=0.0823  mse=0.0823  mae=2.1599  rmse=2.5817  acc_at_1=0.2630
+  19/30    0.6s  train loss=0.0803  test loss=0.0829  mse=0.0829  mae=2.1506  rmse=2.5908  acc_at_1=0.2750
+  20/30    0.5s  train loss=0.0800  test loss=0.0820  mse=0.0820  mae=2.1690  rmse=2.5778  acc_at_1=0.2540
+  21/30    0.4s  train loss=0.0800  test loss=0.0810  mse=0.0810  mae=2.1536  rmse=2.5608  acc_at_1=0.2600
+  22/30    0.4s  train loss=0.0794  test loss=0.0820  mse=0.0820  mae=2.1807  rmse=2.5778  acc_at_1=0.2480
+  23/30    0.5s  train loss=0.0800  test loss=0.0816  mse=0.0816  mae=2.1611  rmse=2.5709  acc_at_1=0.2550
+  24/30    0.8s  train loss=0.0791  test loss=0.0815  mse=0.0815  mae=2.1638  rmse=2.5695  acc_at_1=0.2540
+  25/30    0.7s  train loss=0.0787  test loss=0.0814  mse=0.0814  mae=2.1445  rmse=2.5675  acc_at_1=0.2680
+  26/30    0.9s  train loss=0.0783  test loss=0.0801  mse=0.0801  mae=2.1506  rmse=2.5466  acc_at_1=0.2560
+  27/30    0.9s  train loss=0.0779  test loss=0.0808  mse=0.0808  mae=2.1550  rmse=2.5587  acc_at_1=0.2550
+  28/30    0.9s  train loss=0.0774  test loss=0.0809  mse=0.0809  mae=2.1417  rmse=2.5591  acc_at_1=0.2630
+  29/30    0.8s  train loss=0.0769  test loss=0.0807  mse=0.0807  mae=2.1489  rmse=2.5574  acc_at_1=0.2530
+  30/30    0.8s  train loss=0.0765  test loss=0.0813  mse=0.0813  mae=2.1402  rmse=2.5662  acc_at_1=0.2690
+  Saved /root/dingyj/fashion/results/exp2/final.pt (20.4s)
+Exp 3: Shared CNN | 9000/1000 images
+  01/30    0.9s  train loss=1.9825  test loss=1.9714  cross_entropy=1.8865  mse=0.0849  accuracy=0.2370  macro_f1=0.0479  mae=2.2074  rmse=2.6222  acc_at_1=0.2180
+  02/30    1.0s  train loss=1.9708  test loss=1.9786  cross_entropy=1.8935  mse=0.0852  accuracy=0.2230  macro_f1=0.0456  mae=2.2039  rmse=2.6264  acc_at_1=0.2180
+  03/30    1.1s  train loss=1.9717  test loss=1.9690  cross_entropy=1.8845  mse=0.0845  accuracy=0.2370  macro_f1=0.0479  mae=2.2381  rmse=2.6168  acc_at_1=0.2180
+  04/30    1.0s  train loss=1.9699  test loss=1.9699  cross_entropy=1.8850  mse=0.0849  accuracy=0.2370  macro_f1=0.0479  mae=2.2107  rmse=2.6217  acc_at_1=0.2180
+  05/30    1.1s  train loss=1.9685  test loss=1.9751  cross_entropy=1.8906  mse=0.0845  accuracy=0.2370  macro_f1=0.0479  mae=2.2128  rmse=2.6158  acc_at_1=0.2180
+  06/30    0.9s  train loss=1.9685  test loss=1.9677  cross_entropy=1.8835  mse=0.0841  accuracy=0.2370  macro_f1=0.0479  mae=2.2340  rmse=2.6106  acc_at_1=0.2180
+  07/30    0.8s  train loss=1.9662  test loss=1.9684  cross_entropy=1.8840  mse=0.0844  accuracy=0.2340  macro_f1=0.0730  mae=2.1853  rmse=2.6148  acc_at_1=0.2490
+  08/30    0.8s  train loss=1.9655  test loss=1.9674  cross_entropy=1.8830  mse=0.0844  accuracy=0.2420  macro_f1=0.0816  mae=2.1821  rmse=2.6146  acc_at_1=0.2660
+  09/30    0.9s  train loss=1.9651  test loss=1.9659  cross_entropy=1.8816  mse=0.0843  accuracy=0.2410  macro_f1=0.0761  mae=2.1864  rmse=2.6129  acc_at_1=0.2630
+  10/30    0.5s  train loss=1.9624  test loss=1.9647  cross_entropy=1.8803  mse=0.0845  accuracy=0.2390  macro_f1=0.0675  mae=2.1891  rmse=2.6158  acc_at_1=0.2580
+  11/30    0.8s  train loss=1.9604  test loss=1.9863  cross_entropy=1.9023  mse=0.0840  accuracy=0.2500  macro_f1=0.0807  mae=2.2179  rmse=2.6092  acc_at_1=0.2180
+  12/30    1.0s  train loss=1.9598  test loss=1.9713  cross_entropy=1.8875  mse=0.0837  accuracy=0.2510  macro_f1=0.0825  mae=2.1931  rmse=2.6042  acc_at_1=0.2380
+  13/30    0.8s  train loss=1.9544  test loss=1.9560  cross_entropy=1.8723  mse=0.0837  accuracy=0.2420  macro_f1=0.0729  mae=2.2283  rmse=2.6033  acc_at_1=0.2200
+  14/30    0.8s  train loss=1.9528  test loss=1.9543  cross_entropy=1.8705  mse=0.0838  accuracy=0.2620  macro_f1=0.0884  mae=2.1809  rmse=2.6057  acc_at_1=0.2560
+  15/30    1.0s  train loss=1.9525  test loss=1.9508  cross_entropy=1.8665  mse=0.0843  accuracy=0.2590  macro_f1=0.0977  mae=2.1709  rmse=2.6132  acc_at_1=0.2810
+  16/30    0.8s  train loss=1.9498  test loss=1.9543  cross_entropy=1.8716  mse=0.0828  accuracy=0.2460  macro_f1=0.0844  mae=2.1998  rmse=2.5892  acc_at_1=0.2300
+  17/30    0.5s  train loss=1.9456  test loss=1.9478  cross_entropy=1.8649  mse=0.0829  accuracy=0.2560  macro_f1=0.0980  mae=2.1949  rmse=2.5912  acc_at_1=0.2330
+  18/30    0.8s  train loss=1.9446  test loss=1.9515  cross_entropy=1.8675  mse=0.0841  accuracy=0.2570  macro_f1=0.1020  mae=2.1607  rmse=2.6092  acc_at_1=0.2770
+  19/30    1.1s  train loss=1.9419  test loss=1.9515  cross_entropy=1.8694  mse=0.0821  accuracy=0.2560  macro_f1=0.0861  mae=2.1738  rmse=2.5795  acc_at_1=0.2520
+  20/30    1.0s  train loss=1.9404  test loss=1.9471  cross_entropy=1.8646  mse=0.0825  accuracy=0.2570  macro_f1=0.0903  mae=2.1763  rmse=2.5857  acc_at_1=0.2430
+  21/30    1.0s  train loss=1.9402  test loss=1.9487  cross_entropy=1.8656  mse=0.0832  accuracy=0.2550  macro_f1=0.1117  mae=2.1639  rmse=2.5956  acc_at_1=0.2670
+  22/30    1.1s  train loss=1.9392  test loss=1.9513  cross_entropy=1.8694  mse=0.0819  accuracy=0.2570  macro_f1=0.0991  mae=2.1738  rmse=2.5762  acc_at_1=0.2420
+  23/30    0.9s  train loss=1.9350  test loss=1.9405  cross_entropy=1.8583  mse=0.0822  accuracy=0.2650  macro_f1=0.1155  mae=2.1704  rmse=2.5805  acc_at_1=0.2420
+  24/30    0.9s  train loss=1.9309  test loss=1.9487  cross_entropy=1.8664  mse=0.0823  accuracy=0.2550  macro_f1=0.0876  mae=2.1834  rmse=2.5821  acc_at_1=0.2440
+  25/30    0.6s  train loss=1.9304  test loss=1.9450  cross_entropy=1.8631  mse=0.0819  accuracy=0.2710  macro_f1=0.1120  mae=2.1784  rmse=2.5751  acc_at_1=0.2360
+  26/30    1.0s  train loss=1.9300  test loss=1.9446  cross_entropy=1.8617  mse=0.0829  accuracy=0.2680  macro_f1=0.1194  mae=2.1800  rmse=2.5911  acc_at_1=0.2440
+  27/30    1.1s  train loss=1.9266  test loss=1.9415  cross_entropy=1.8595  mse=0.0820  accuracy=0.2620  macro_f1=0.1066  mae=2.1700  rmse=2.5780  acc_at_1=0.2420
+  28/30    0.9s  train loss=1.9218  test loss=1.9393  cross_entropy=1.8573  mse=0.0819  accuracy=0.2670  macro_f1=0.1161  mae=2.1712  rmse=2.5760  acc_at_1=0.2390
+  29/30    0.7s  train loss=1.9199  test loss=1.9411  cross_entropy=1.8590  mse=0.0821  accuracy=0.2660  macro_f1=0.1123  mae=2.1832  rmse=2.5790  acc_at_1=0.2360
+  30/30    0.5s  train loss=1.9164  test loss=1.9495  cross_entropy=1.8671  mse=0.0825  accuracy=0.2630  macro_f1=0.0978  mae=2.1936  rmse=2.5843  acc_at_1=0.2250
+  Saved /root/dingyj/fashion/results/exp3/final.pt (26.3s)
+Exp 4: Style to score | 9000/1000 images
+  01/30    1.0s  train loss=1.9825  test loss=1.9716  cross_entropy=1.8869  mse=0.0847  accuracy=0.2370  macro_f1=0.0479  mae=2.2156  rmse=2.6191  acc_at_1=0.2180
+  02/30    1.1s  train loss=1.9708  test loss=1.9783  cross_entropy=1.8932  mse=0.0851  accuracy=0.2230  macro_f1=0.0456  mae=2.2058  rmse=2.6253  acc_at_1=0.2180
+  03/30    1.1s  train loss=1.9717  test loss=1.9697  cross_entropy=1.8851  mse=0.0846  accuracy=0.2370  macro_f1=0.0479  mae=2.2497  rmse=2.6182  acc_at_1=0.2180
+  04/30    1.0s  train loss=1.9709  test loss=1.9699  cross_entropy=1.8849  mse=0.0849  accuracy=0.2370  macro_f1=0.0479  mae=2.2092  rmse=2.6228  acc_at_1=0.2180
+  05/30    1.1s  train loss=1.9686  test loss=1.9750  cross_entropy=1.8910  mse=0.0841  accuracy=0.2370  macro_f1=0.0479  mae=2.2131  rmse=2.6094  acc_at_1=0.2180
+  06/30    1.1s  train loss=1.9683  test loss=1.9679  cross_entropy=1.8840  mse=0.0839  accuracy=0.2370  macro_f1=0.0479  mae=2.2339  rmse=2.6071  acc_at_1=0.2190
+  07/30    1.1s  train loss=1.9663  test loss=1.9684  cross_entropy=1.8842  mse=0.0841  accuracy=0.2250  macro_f1=0.0719  mae=2.1903  rmse=2.6105  acc_at_1=0.2220
+  08/30    1.1s  train loss=1.9658  test loss=1.9686  cross_entropy=1.8842  mse=0.0844  accuracy=0.2440  macro_f1=0.0814  mae=2.1827  rmse=2.6142  acc_at_1=0.2590
+  09/30    1.0s  train loss=1.9649  test loss=1.9674  cross_entropy=1.8838  mse=0.0836  accuracy=0.2380  macro_f1=0.0579  mae=2.1951  rmse=2.6024  acc_at_1=0.2370
+  10/30    1.0s  train loss=1.9623  test loss=1.9754  cross_entropy=1.8912  mse=0.0841  accuracy=0.2390  macro_f1=0.0549  mae=2.1846  rmse=2.6108  acc_at_1=0.2550
+  11/30    1.0s  train loss=1.9613  test loss=1.9749  cross_entropy=1.8914  mse=0.0835  accuracy=0.2360  macro_f1=0.0809  mae=2.2137  rmse=2.6006  acc_at_1=0.2180
+  12/30    0.8s  train loss=1.9597  test loss=1.9645  cross_entropy=1.8809  mse=0.0836  accuracy=0.2360  macro_f1=0.0793  mae=2.1856  rmse=2.6023  acc_at_1=0.2430
+  13/30    0.5s  train loss=1.9569  test loss=1.9623  cross_entropy=1.8786  mse=0.0837  accuracy=0.2470  macro_f1=0.0704  mae=2.2243  rmse=2.6039  acc_at_1=0.2190
+  14/30    0.7s  train loss=1.9553  test loss=1.9601  cross_entropy=1.8767  mse=0.0834  accuracy=0.2490  macro_f1=0.0847  mae=2.1995  rmse=2.5998  acc_at_1=0.2250
+  15/30    0.5s  train loss=1.9567  test loss=1.9597  cross_entropy=1.8756  mse=0.0841  accuracy=0.2490  macro_f1=0.0944  mae=2.1816  rmse=2.6100  acc_at_1=0.2510
+  16/30    0.5s  train loss=1.9531  test loss=1.9613  cross_entropy=1.8779  mse=0.0833  accuracy=0.2520  macro_f1=0.0864  mae=2.1972  rmse=2.5980  acc_at_1=0.2380
+  17/30    0.4s  train loss=1.9482  test loss=1.9609  cross_entropy=1.8776  mse=0.0833  accuracy=0.2490  macro_f1=0.0903  mae=2.2020  rmse=2.5973  acc_at_1=0.2300
+  18/30    0.4s  train loss=1.9483  test loss=1.9556  cross_entropy=1.8718  mse=0.0838  accuracy=0.2580  macro_f1=0.0880  mae=2.1802  rmse=2.6052  acc_at_1=0.2460
+  19/30    0.8s  train loss=1.9443  test loss=1.9530  cross_entropy=1.8696  mse=0.0833  accuracy=0.2520  macro_f1=0.0806  mae=2.1799  rmse=2.5979  acc_at_1=0.2470
+  20/30    0.9s  train loss=1.9431  test loss=1.9520  cross_entropy=1.8692  mse=0.0828  accuracy=0.2610  macro_f1=0.0891  mae=2.1848  rmse=2.5901  acc_at_1=0.2360
+  21/30    0.5s  train loss=1.9425  test loss=1.9555  cross_entropy=1.8719  mse=0.0836  accuracy=0.2480  macro_f1=0.0995  mae=2.1784  rmse=2.6021  acc_at_1=0.2500
+  22/30    0.7s  train loss=1.9421  test loss=1.9627  cross_entropy=1.8800  mse=0.0828  accuracy=0.2530  macro_f1=0.0812  mae=2.1921  rmse=2.5890  acc_at_1=0.2360
+  23/30    0.9s  train loss=1.9371  test loss=1.9511  cross_entropy=1.8679  mse=0.0832  accuracy=0.2570  macro_f1=0.1084  mae=2.1692  rmse=2.5963  acc_at_1=0.2630
+  24/30    0.7s  train loss=1.9344  test loss=1.9543  cross_entropy=1.8720  mse=0.0823  accuracy=0.2510  macro_f1=0.0836  mae=2.1923  rmse=2.5816  acc_at_1=0.2350
+  25/30    0.4s  train loss=1.9326  test loss=1.9518  cross_entropy=1.8690  mse=0.0828  accuracy=0.2670  macro_f1=0.1094  mae=2.1835  rmse=2.5896  acc_at_1=0.2430
+  26/30    0.5s  train loss=1.9311  test loss=1.9489  cross_entropy=1.8660  mse=0.0829  accuracy=0.2570  macro_f1=0.1127  mae=2.1683  rmse=2.5918  acc_at_1=0.2600
+  27/30    0.8s  train loss=1.9273  test loss=1.9468  cross_entropy=1.8644  mse=0.0824  accuracy=0.2580  macro_f1=0.1017  mae=2.1814  rmse=2.5842  acc_at_1=0.2390
+  28/30    0.4s  train loss=1.9250  test loss=1.9413  cross_entropy=1.8587  mse=0.0826  accuracy=0.2640  macro_f1=0.1135  mae=2.1787  rmse=2.5865  acc_at_1=0.2430
+  29/30    0.5s  train loss=1.9219  test loss=1.9445  cross_entropy=1.8620  mse=0.0826  accuracy=0.2560  macro_f1=0.1043  mae=2.1852  rmse=2.5862  acc_at_1=0.2350
+  30/30    0.5s  train loss=1.9182  test loss=1.9508  cross_entropy=1.8679  mse=0.0829  accuracy=0.2520  macro_f1=0.0953  mae=2.1805  rmse=2.5919  acc_at_1=0.2470
+  Saved /root/dingyj/fashion/results/exp4/final.pt (23.0s)
+Exp 5: Score to style | 9000/1000 images
+  01/30    0.6s  train loss=1.9824  test loss=1.9717  cross_entropy=1.8869  mse=0.0848  accuracy=0.2370  macro_f1=0.0479  mae=2.2150  rmse=2.6207  acc_at_1=0.2180
+  02/30    0.6s  train loss=1.9713  test loss=1.9794  cross_entropy=1.8942  mse=0.0852  accuracy=0.2230  macro_f1=0.0456  mae=2.2049  rmse=2.6266  acc_at_1=0.2180
+  03/30    0.6s  train loss=1.9720  test loss=1.9698  cross_entropy=1.8852  mse=0.0846  accuracy=0.2370  macro_f1=0.0479  mae=2.2293  rmse=2.6176  acc_at_1=0.2180
+  04/30    0.4s  train loss=1.9705  test loss=1.9697  cross_entropy=1.8849  mse=0.0849  accuracy=0.2370  macro_f1=0.0479  mae=2.2113  rmse=2.6221  acc_at_1=0.2180
+  05/30    0.4s  train loss=1.9683  test loss=1.9742  cross_entropy=1.8896  mse=0.0847  accuracy=0.2370  macro_f1=0.0479  mae=2.2157  rmse=2.6186  acc_at_1=0.2180
+  06/30    0.4s  train loss=1.9685  test loss=1.9685  cross_entropy=1.8841  mse=0.0844  accuracy=0.2370  macro_f1=0.0479  mae=2.2251  rmse=2.6153  acc_at_1=0.2180
+  07/30    0.4s  train loss=1.9664  test loss=1.9698  cross_entropy=1.8845  mse=0.0853  accuracy=0.2350  macro_f1=0.0723  mae=2.1856  rmse=2.6281  acc_at_1=0.2670
+  08/30    0.5s  train loss=1.9654  test loss=1.9664  cross_entropy=1.8822  mse=0.0842  accuracy=0.2410  macro_f1=0.0825  mae=2.1851  rmse=2.6116  acc_at_1=0.2590
+  09/30    0.6s  train loss=1.9635  test loss=1.9652  cross_entropy=1.8806  mse=0.0847  accuracy=0.2510  macro_f1=0.0859  mae=2.1933  rmse=2.6186  acc_at_1=0.2550
+  10/30    0.5s  train loss=1.9604  test loss=1.9633  cross_entropy=1.8791  mse=0.0842  accuracy=0.2450  macro_f1=0.0787  mae=2.2020  rmse=2.6118  acc_at_1=0.2280
+  11/30    0.4s  train loss=1.9598  test loss=1.9806  cross_entropy=1.8967  mse=0.0839  accuracy=0.2580  macro_f1=0.0865  mae=2.2168  rmse=2.6068  acc_at_1=0.2190
+  12/30    0.6s  train loss=1.9572  test loss=1.9678  cross_entropy=1.8835  mse=0.0843  accuracy=0.2470  macro_f1=0.0789  mae=2.1827  rmse=2.6131  acc_at_1=0.2570
+  13/30    0.7s  train loss=1.9541  test loss=1.9559  cross_entropy=1.8721  mse=0.0838  accuracy=0.2510  macro_f1=0.0793  mae=2.2312  rmse=2.6056  acc_at_1=0.2170
+  14/30    0.6s  train loss=1.9527  test loss=1.9564  cross_entropy=1.8732  mse=0.0833  accuracy=0.2630  macro_f1=0.0894  mae=2.1790  rmse=2.5970  acc_at_1=0.2530
+  15/30    1.0s  train loss=1.9520  test loss=1.9507  cross_entropy=1.8670  mse=0.0837  accuracy=0.2520  macro_f1=0.1052  mae=2.1744  rmse=2.6036  acc_at_1=0.2690
+  16/30    0.7s  train loss=1.9484  test loss=1.9530  cross_entropy=1.8700  mse=0.0830  accuracy=0.2690  macro_f1=0.0923  mae=2.1979  rmse=2.5921  acc_at_1=0.2370
+  17/30    1.2s  train loss=1.9462  test loss=1.9475  cross_entropy=1.8642  mse=0.0833  accuracy=0.2600  macro_f1=0.0959  mae=2.2048  rmse=2.5981  acc_at_1=0.2270
+  18/30    0.6s  train loss=1.9435  test loss=1.9461  cross_entropy=1.8625  mse=0.0836  accuracy=0.2620  macro_f1=0.1065  mae=2.1803  rmse=2.6019  acc_at_1=0.2570
+  19/30    0.4s  train loss=1.9429  test loss=1.9493  cross_entropy=1.8658  mse=0.0835  accuracy=0.2620  macro_f1=0.0871  mae=2.1974  rmse=2.6008  acc_at_1=0.2450
+  20/30    0.4s  train loss=1.9405  test loss=1.9486  cross_entropy=1.8648  mse=0.0838  accuracy=0.2620  macro_f1=0.0982  mae=2.1779  rmse=2.6056  acc_at_1=0.2590
+  21/30    1.0s  train loss=1.9403  test loss=1.9480  cross_entropy=1.8650  mse=0.0831  accuracy=0.2570  macro_f1=0.1060  mae=2.1813  rmse=2.5942  acc_at_1=0.2480
+  22/30    0.9s  train loss=1.9393  test loss=1.9523  cross_entropy=1.8690  mse=0.0833  accuracy=0.2450  macro_f1=0.0898  mae=2.1920  rmse=2.5976  acc_at_1=0.2440
+  23/30    1.1s  train loss=1.9339  test loss=1.9446  cross_entropy=1.8616  mse=0.0830  accuracy=0.2630  macro_f1=0.1154  mae=2.1810  rmse=2.5934  acc_at_1=0.2540
+  24/30    0.6s  train loss=1.9298  test loss=1.9578  cross_entropy=1.8744  mse=0.0835  accuracy=0.2590  macro_f1=0.0940  mae=2.2153  rmse=2.6000  acc_at_1=0.2310
+  25/30    0.5s  train loss=1.9286  test loss=1.9446  cross_entropy=1.8612  mse=0.0835  accuracy=0.2660  macro_f1=0.1119  mae=2.1919  rmse=2.6000  acc_at_1=0.2390
+  26/30    0.5s  train loss=1.9258  test loss=1.9473  cross_entropy=1.8640  mse=0.0833  accuracy=0.2650  macro_f1=0.1168  mae=2.1742  rmse=2.5980  acc_at_1=0.2560
+  27/30    0.5s  train loss=1.9233  test loss=1.9438  cross_entropy=1.8607  mse=0.0831  accuracy=0.2640  macro_f1=0.1062  mae=2.1930  rmse=2.5941  acc_at_1=0.2370
+  28/30    0.9s  train loss=1.9197  test loss=1.9453  cross_entropy=1.8624  mse=0.0829  accuracy=0.2600  macro_f1=0.1107  mae=2.1918  rmse=2.5910  acc_at_1=0.2370
+  29/30    0.8s  train loss=1.9161  test loss=1.9443  cross_entropy=1.8610  mse=0.0833  accuracy=0.2660  macro_f1=0.1136  mae=2.1983  rmse=2.5971  acc_at_1=0.2270
+  30/30    0.7s  train loss=1.9134  test loss=1.9520  cross_entropy=1.8688  mse=0.0831  accuracy=0.2680  macro_f1=0.1040  mae=2.1857  rmse=2.5951  acc_at_1=0.2460
+  Saved /root/dingyj/fashion/results/exp5/final.pt (19.3s)
+Saved the final comparison, per-style metrics and figures to /root/dingyj/fashion/results
