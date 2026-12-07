@@ -1,6 +1,6 @@
 # 穿搭风格分类与时尚度回归
 
-[实验报告](report.md) 按四层 CNN 基线、网络与训练策略改动、扩充 FashionEx 数据三步记录过程与结果。源码位于 `src/`，已完成实验的指标和曲线位于 `results/`，可用于推理的权重位于 `weights/`。
+[实验报告](report.md) 记录四层 CNN 基线、Fashion10k 分组改进和扩充数据量三个阶段。训练入口位于 `src/`，分组和超参数定义在 [Fashion10k 配置](configs/fashion10k.toml)，实验汇总位于 `results/`。
 
 ## 准备环境和数据
 
@@ -21,9 +21,6 @@ python -m zipfile -e datasets/fashion_ex.zip datasets
 python src/train.py --exp all
 python src/train.py --exp all --epochs 100 --output-dir runs/epoch100
 
-# 从随机初始化开始比较核大小、深度、正则化和 ResNet-18
-python src/improve.py
-
 # FashionEx 上的四层 CNN 与 ResNet-18
 python src/train_fashion_ex.py --batch-size 384
 
@@ -33,6 +30,21 @@ python src/train_fashion_ex.py --data-root datasets/fashion10k --batch-size 384 
 
 脚本默认可用时选择 CUDA，`--device cpu` 可切换到 CPU。`--exp` 可运行单独一组，`--models cnn` 或 `--models resnet18` 可只训一个扩展模型，`--epochs 1` 可先检查流程。运行产生的指标、权重和图表放入 `runs/`。
 
+### Fashion10k 分组实验
+
+`src/fashion10k.py` 共用现有的数据和训练循环。默认以种子 42、43、44 分别训练 40 轮，batch size 128。划分使用原 9,000 张训练图中的 8,100 张训练和 900 张验证图。遮挡和整图重建组将 40 轮分为 10 轮预训练和 30 轮监督微调。DINOv2 组按固定的上游源码版本载入官方权重。 [TorchVision ResNet-18](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) · [DINOv2](https://github.com/facebookresearch/dinov2)
+
+```bash
+python src/fashion10k.py --group kernels depth regularization balance
+python src/fashion10k.py --group transfer score input encoder mask curriculum
+python src/fashion10k.py --group transfer224
+python src/fashion10k.py --group combined
+python src/fashion10k.py --variants cnn4 kernel7 resnet_random imagenet mask25 dinov2_frozen dinov2_last2 --refit
+python src/fashion10k_results.py --output runs/fashion10k_summary
+```
+
+每次训练写入 `runs/fashion10k/validation/<方案>/seed-<种子>/`，包含权重、逐轮指标、逐图预测和配置。重复运行时跳过配置相符的已完成实验。`--refit` 读取相同种子的已选轮次，用 9,000 张训练图复训后评估 1,000 张测试图，产物写入同目录下的 `test/`。已解压的其他位置可通过 `--data-root` 指定。
+
 ## 图片推理
 
 `--input` 接受一张图片、图片列表或一个目录。结果写成 `predictions.csv` 和 `examples.png`。
@@ -40,6 +52,7 @@ python src/train_fashion_ex.py --data-root datasets/fashion10k --batch-size 384 
 ```bash
 python src/demo.py --input datasets/fashion10k/images/test/fashion_09001.jpg
 python src/demo.py --input /path/to/photos --checkpoint weights/resnet18_fashion_ex.pt
+python src/demo.py --input /path/to/photos --checkpoint runs/fashion10k/test/dinov2_frozen/seed-42/selected.pt
 ```
 
 内置的 [Fashion10k Exp 3](weights/exp3_fashion10k.pt)、[FashionEx 四层 CNN](weights/cnn_fashion_ex.pt) 和 [FashionEx ResNet-18](weights/resnet18_fashion_ex.pt) 权重均为从头训练所得。

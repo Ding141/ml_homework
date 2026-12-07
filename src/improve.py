@@ -7,14 +7,13 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-from torch.nn import functional as F
 
 from dataset import DEFAULT_DATA_ROOT, STYLES, FashionDataset, stratified_indices
 from metrics import classification_metrics
 from model import OutfitCNN, resnet18_backbone
 from training import (
     DEFAULT_OUTPUT, LEARNING_RATE, SEED, cache_split, configure_device,
-    fit_model, run_epoch, save_weights, write_csv, write_predictions,
+    fit_model, make_augmentation, run_epoch, save_weights, select_data, write_csv, write_predictions,
 )
 
 
@@ -57,31 +56,6 @@ def make_model(name, *, initialize_pretrained=False):
 
 def stratified_split(dataset):
     return stratified_indices([style for _, style, _ in dataset.samples], SEED)
-
-
-def select_data(split, indices):
-    indices = torch.as_tensor(indices, device=split[0].device)
-    return tuple(tensor.index_select(0, indices) for tensor in split)
-
-
-def make_augmentation(device):
-    generator = torch.Generator(device=device).manual_seed(SEED + 1)
-
-    def augment(images):
-        params = torch.rand((len(images), 5), generator=generator, device=device) - 0.5
-        scale = 1.0 + 0.16 * params[:, 0]
-        zeros = torch.zeros_like(scale)
-        matrix = torch.stack((
-            scale, zeros, 0.16 * params[:, 1],
-            zeros, scale, 0.16 * params[:, 2],
-        ), dim=1).reshape(-1, 2, 3)
-        grid = F.affine_grid(matrix, images.shape, align_corners=False)
-        moved = F.grid_sample(images, grid, padding_mode="reflection", align_corners=False)
-        gain = (1.0 + 0.24 * params[:, 3]).view(-1, 1, 1, 1)
-        offset = (0.10 * params[:, 4]).view(-1, 1, 1, 1)
-        return (gain * moved + offset).clamp_(0, 1).contiguous(memory_format=torch.channels_last)
-
-    return augment
 
 
 def make_optimizer(model, variant, device):

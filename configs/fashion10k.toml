@@ -1,0 +1,174 @@
+[groups]
+kernels = ["cnn4", "stem5", "kernel5", "kernel7", "front7", "mlp", "kernel5_matched", "kernel7_matched"]
+depth = ["cnn4", "depth7", "depth8", "depth12", "depth16", "depth12_bn", "depth12_res"]
+regularization = ["adamw", "augment", "dropout", "decay", "regularized"]
+balance = ["regularized", "class_weight", "weighted_sample"]
+score = ["imagenet", "score2", "score4"]
+input = ["imagenet", "aspect128", "aspect192"]
+transfer = ["resnet_random", "resnet_frozen", "imagenet"]
+transfer224 = ["resnet_frozen224", "dinov2_frozen", "dinov2_last2"]
+encoder = ["score4", "local_pool", "ae", "vae"]
+mask = ["score4", "recon_full", "mask25", "mask50", "mask75"]
+curriculum = ["curriculum_all", "curriculum_random", "curriculum_easy"]
+combined = ["score4", "ae", "mask25", "ae_mask25"]
+
+[experiments.cnn4]
+
+[experiments.stem5]
+kernels = [5, 3, 3, 3]
+
+[experiments.kernel5]
+kernels = [5, 5, 5, 5]
+
+[experiments.kernel7]
+kernels = [7, 7, 7, 7]
+
+[experiments.front7]
+kernels = [7, 7, 3, 3]
+
+[experiments.mlp]
+backbone = "mlp"
+
+[experiments.kernel5_matched]
+extends = "kernel5"
+widths = [18, 36, 72, 144]
+
+[experiments.kernel7_matched]
+extends = "kernel7"
+widths = [13, 26, 52, 104]
+
+[experiments.depth7]
+depths = [1, 2, 2, 2]
+
+[experiments.depth8]
+depths = [2, 2, 2, 2]
+
+[experiments.depth12]
+depths = [3, 3, 3, 3]
+
+[experiments.depth16]
+depths = [4, 4, 4, 4]
+
+[experiments.depth12_bn]
+extends = "depth12"
+batch_norm = true
+
+[experiments.depth12_res]
+extends = "depth12_bn"
+residual = true
+
+[experiments.adamw]
+optimizer = "adamw"
+
+[experiments.augment]
+extends = "adamw"
+augment = true
+
+[experiments.dropout]
+extends = "adamw"
+dropout = 0.25
+
+[experiments.decay]
+extends = "adamw"
+weight_decay = 0.01
+
+[experiments.regularized]
+extends = "augment"
+dropout = 0.25
+weight_decay = 0.01
+
+[experiments.class_weight]
+extends = "regularized"
+balance = "loss"
+
+[experiments.weighted_sample]
+extends = "regularized"
+balance = "sampling"
+
+[experiments.resnet_random]
+extends = "regularized"
+backbone = "resnet18"
+
+[experiments.imagenet]
+extends = "resnet_random"
+pretrained = true
+
+[experiments.resnet_frozen]
+extends = "imagenet"
+frozen = true
+
+[experiments.score2]
+extends = "imagenet"
+score_weight = 2.0
+
+[experiments.score4]
+extends = "imagenet"
+score_weight = 4.0
+
+[experiments.aspect128]
+extends = "imagenet"
+keep_aspect = true
+
+[experiments.aspect192]
+extends = "aspect128"
+image_size = 192
+
+[experiments.local_pool]
+extends = "score4"
+local_pool = true
+
+[experiments.ae]
+extends = "local_pool"
+reconstruction = "ae"
+
+[experiments.vae]
+extends = "local_pool"
+reconstruction = "vae"
+
+[experiments.recon_full]
+extends = "score4"
+mask_ratio = 0.0
+
+[experiments.mask25]
+extends = "recon_full"
+mask_ratio = 0.25
+
+[experiments.mask50]
+extends = "recon_full"
+mask_ratio = 0.5
+
+[experiments.mask75]
+extends = "recon_full"
+mask_ratio = 0.75
+
+[experiments.curriculum_all]
+extends = "score4"
+curriculum = "all"
+
+[experiments.curriculum_random]
+extends = "curriculum_all"
+curriculum = "random"
+
+[experiments.curriculum_easy]
+extends = "curriculum_all"
+curriculum = "easy"
+
+[experiments.resnet_frozen224]
+extends = "resnet_frozen"
+image_size = 224
+keep_aspect = true
+augment = false
+score_weight = 4.0
+
+[experiments.dinov2_frozen]
+extends = "resnet_frozen224"
+backbone = "dinov2"
+
+[experiments.dinov2_last2]
+extends = "dinov2_frozen"
+frozen = false
+tune_blocks = 2
+
+[experiments.ae_mask25]
+extends = "ae"
+mask_ratio = 0.25

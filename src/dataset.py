@@ -41,8 +41,12 @@ def read_rgb(path):
         return upright.convert("RGB")
 
 
-def resize_image(rgb):
-    resized = rgb.resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.BILINEAR)
+def resize_image(rgb, image_size=IMAGE_SIZE, *, keep_aspect=False):
+    size = (image_size, image_size)
+    if keep_aspect:
+        resized = ImageOps.pad(rgb, size, Image.Resampling.BILINEAR, color=(124, 116, 104))
+    else:
+        resized = rgb.resize(size, Image.Resampling.BILINEAR)
     return torch.from_numpy(np.array(resized, dtype=np.uint8))
 
 
@@ -57,8 +61,10 @@ def prepare_images(images, flip_generator=None):
 
 
 class FashionDataset(Dataset):
-    def __init__(self, root, split):
+    def __init__(self, root, split, *, image_size=IMAGE_SIZE, keep_aspect=False):
         root = Path(root)
+        self.image_size = image_size
+        self.keep_aspect = keep_aspect
         self.samples = []
         manifest = root / f"{split}.csv"
         with manifest.open(newline="", encoding="utf-8-sig") as file:
@@ -76,4 +82,5 @@ class FashionDataset(Dataset):
 
     def __getitem__(self, index):
         path, style, score = self.samples[index]
-        return resize_image(read_rgb(path)), style, np.float32(score)
+        rgb = read_rgb(path)
+        return resize_image(rgb, self.image_size, keep_aspect=self.keep_aspect), style, np.float32(score)

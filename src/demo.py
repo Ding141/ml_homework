@@ -37,10 +37,20 @@ def collect_images(inputs):
 def predict(paths, checkpoint_path, device):
     device, amp = configure_device(device)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-    if (checkpoint["experiment"] not in (3, 4, 5) or tuple(checkpoint["styles"]) != STYLES
-            or checkpoint["image_size"] != IMAGE_SIZE):
+    if checkpoint["experiment"] not in (3, 4, 5) or tuple(checkpoint["styles"]) != STYLES:
         raise ValueError("The demo requires a compatible two-task checkpoint")
-    if "variant" in checkpoint:
+    image_size = checkpoint["image_size"]
+    keep_aspect = checkpoint.get("keep_aspect", False)
+    if "fashion10k_config" in checkpoint:
+        from fashion10k_models import Experiment, build_model
+
+        config = Experiment(**checkpoint["fashion10k_config"])
+        if (config.image_size, config.keep_aspect) != (image_size, keep_aspect):
+            raise ValueError("Checkpoint preprocessing metadata disagrees with the model configuration")
+        model = build_model(config, initialize=False)
+    elif image_size != IMAGE_SIZE:
+        raise ValueError("The demo requires a compatible image size for a legacy checkpoint")
+    elif "variant" in checkpoint:
         from improve import make_model
 
         model = make_model(checkpoint["variant"])
@@ -57,7 +67,9 @@ def predict(paths, checkpoint_path, device):
         for start in range(0, len(paths), 64):
             batch = paths[start:start + 64]
             images = [read_rgb(path) for path in batch]
-            pixels = torch.stack([resize_image(image) for image in images]).to(device)
+            pixels = torch.stack([
+                resize_image(image, image_size, keep_aspect=keep_aspect) for image in images
+            ]).to(device)
             with torch.autocast(device.type, dtype=torch.bfloat16, enabled=amp):
                 logits, normalized = model(prepare_images(pixels))
             classes = logits.argmax(dim=1).tolist()

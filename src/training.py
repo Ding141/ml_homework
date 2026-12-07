@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
 from dataset import IMAGE_SIZE, PROJECT_ROOT, STYLES, prepare_images
@@ -39,13 +40,41 @@ def cache_split(dataset, device, workers):
     return tuple(torch.cat(parts).to(device) for parts in batches)
 
 
+def select_data(split, indices):
+    indices = torch.as_tensor(indices, device=split[0].device)
+    return tuple(tensor.index_select(0, indices) for tensor in split)
+
+
+def make_augmentation(device, seed=SEED):
+    generator = torch.Generator(device=device).manual_seed(seed + 1)
+
+    def augment(images):
+        params = torch.rand((len(images), 5), generator=generator, device=device) - 0.5
+        scale = 1.0 + 0.16 * params[:, 0]
+        zeros = torch.zeros_like(scale)
+        matrix = torch.stack((
+            scale, zeros, 0.16 * params[:, 1],
+            zeros, scale, 0.16 * params[:, 2],
+        ), dim=1).reshape(-1, 2, 3)
+        grid = F.affine_grid(matrix, images.shape, align_corners=False)
+        moved = F.grid_sample(images, grid, padding_mode="reflection", align_corners=False)
+        gain = (1.0 + 0.24 * params[:, 3]).view(-1, 1, 1, 1)
+        offset = (0.10 * params[:, 4]).view(-1, 1, 1, 1)
+        return (gain * moved + offset).clamp_(0, 1).contiguous(memory_format=torch.channels_last)
+
+    return augment
+
+
 def run_epoch(model, split, amp, optimizer=None, order_generator=None, flip_generator=None, *,
-              augment=None, style_weights=None, score_weight=1.0, batch_size=BATCH_SIZE):
+              augment=None, style_weights=None, score_weight=1.0, batch_size=BATCH_SIZE,
+              sample_order=None, train_forward=None):
     images, styles, scores = split
     training = optimizer is not None
     model.train(training)
     device = images.device
-    if training:
+    if sample_order is not None:
+        order = sample_order
+    elif training:
         order = torch.randperm(len(images), generator=order_generator, device=device)
     else:
         order = torch.arange(len(images), device=device)
@@ -62,7 +91,11 @@ def run_epoch(model, split, amp, optimizer=None, order_generator=None, flip_gene
             if training:
                 optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device.type, dtype=torch.bfloat16, enabled=amp):
-                logits, normalized_scores = model(inputs)
+                if training and train_forward is not None:
+                    logits, normalized_scores, auxiliary_losses = train_forward(model, inputs)
+                else:
+                    logits, normalized_scores = model(inputs)
+                    auxiliary_losses = {}
 
             losses = {}
             if logits is not None:
@@ -71,23 +104,24 @@ def run_epoch(model, split, amp, optimizer=None, order_generator=None, flip_gene
             if normalized_scores is not None:
                 losses["mse"] = nn.functional.mse_loss(normalized_scores, score_targets)
                 score_batches.append(normalized_scores.detach() * 9.0 + 1.0)
-            loss = sum(losses.values())
+            auxiliary = sum(auxiliary_losses.values())
+            loss = sum(losses.values()) + auxiliary
             if training:
                 objective = loss
                 if logits is not None and style_weights is not None:
                     weighted_ce = nn.functional.cross_entropy(logits.float(), targets, weight=style_weights)
-                    objective = weighted_ce + score_weight * losses.get("mse", 0.0)
+                    objective = weighted_ce + score_weight * losses.get("mse", 0.0) + auxiliary
                 elif normalized_scores is not None and score_weight != 1.0:
-                    objective = losses.get("cross_entropy", 0.0) + score_weight * losses["mse"]
+                    objective = losses.get("cross_entropy", 0.0) + score_weight * losses["mse"] + auxiliary
                 objective.backward()
                 optimizer.step()
 
             losses["loss"] = loss
-            for name, value in losses.items():
-                loss_batches[name].append(value.detach() * len(indices))
+            for name, value in {**losses, **auxiliary_losses}.items():
+                loss_batches.setdefault(name, []).append(value.detach() * len(indices))
 
     metrics = {
-        name: torch.stack(values).sum().item() / len(images)
+        name: torch.stack(values).sum().item() / len(order)
         for name, values in loss_batches.items() if values
     }
     predictions = {}
@@ -101,11 +135,12 @@ def run_epoch(model, split, amp, optimizer=None, order_generator=None, flip_gene
     return metrics, predictions
 
 
-def write_predictions(path, dataset, data_root, predictions):
+def write_predictions(path, dataset, data_root, predictions, *, indices=None):
+    samples = dataset.samples if indices is None else (dataset.samples[index] for index in indices)
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(("image_path", "style", "predicted_style", "fashion_score", "predicted_score"))
-        for index, (image_path, style, score) in enumerate(dataset.samples):
+        for index, (image_path, style, score) in enumerate(samples):
             predicted_style = STYLES[predictions["style"][index]] if "style" in predictions else ""
             predicted_score = float(predictions["score"][index]) if "score" in predictions else ""
             writer.writerow((image_path.relative_to(data_root).as_posix(), STYLES[style],
@@ -124,11 +159,12 @@ class FitResult:
 
 def fit_model(model, optimizer, training, output, epochs, amp, *, evaluation=None,
               split="validation", patience=12, min_epochs=1, batch_size=BATCH_SIZE,
-              augment=None, style_weights=None, score_weight=1.0):
+              augment=None, style_weights=None, score_weight=1.0, seed=SEED,
+              epoch_options=None, selection_start=1):
     output.mkdir(parents=True, exist_ok=True)
     device = training[0].device
-    order = torch.Generator(device=device).manual_seed(SEED)
-    flip = torch.Generator(device=device).manual_seed(SEED)
+    order = torch.Generator(device=device).manual_seed(seed)
+    flip = torch.Generator(device=device).manual_seed(seed)
     start = time.perf_counter()
     select = evaluation is not None and split == "validation"
     best_score = float("-inf")
@@ -139,6 +175,8 @@ def fit_model(model, optimizer, training, output, epochs, amp, *, evaluation=Non
     ]
     if select:
         fields.append("objective")
+    if epoch_options is not None:
+        fields.extend(("train_reconstruction", "train_kl"))
     with (output / "metrics.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
@@ -147,6 +185,7 @@ def fit_model(model, optimizer, training, output, epochs, amp, *, evaluation=Non
             trained, _ = run_epoch(
                 model, training, amp, optimizer, order, flip, batch_size=batch_size,
                 augment=augment, style_weights=style_weights, score_weight=score_weight,
+                **(epoch_options(epoch, order) if epoch_options is not None else {}),
             )
             row = {"epoch": epoch, **{f"train_{key}": value for key, value in trained.items()}}
             message = f"train loss={trained['loss']:.4f}"
@@ -160,7 +199,7 @@ def fit_model(model, optimizer, training, output, epochs, amp, *, evaluation=Non
                     row["objective"] = objective
                     message += (f"  val acc={measured['accuracy']:.4f}"
                                 f"  f1={measured['macro_f1']:.4f}  mae={measured['mae']:.4f}")
-                    if objective > best_score:
+                    if epoch >= selection_start and objective > best_score:
                         selected_epoch, best_score = epoch, objective
                         metrics, predictions = measured, guesses
                         best_weights = {key: value.detach().to("cpu", copy=True)

@@ -1,0 +1,10 @@
+{
+  "baseline": "cnn4",
+  "largest_kernel": "kernel7",
+  "frozen_transfer": "dinov2_frozen",
+  "partial_transfer": "dinov2_last2",
+  "best_scratch": "resnet_random",
+  "best_supervised_resnet": "imagenet",
+  "best_enhancement": "mask25",
+  "lowest_enhancement_mae": "mask25"
+}

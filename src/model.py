@@ -27,32 +27,68 @@ class ResNetFeatures(nn.Module):
     def forward(self, images):
         return self.encoder((images - self.mean) / self.std)
 
+    def spatial(self, images):
+        net = self.encoder
+        features = (images - self.mean) / self.std
+        features = net.layer1(net.maxpool(net.relu(net.bn1(net.conv1(features)))))
+        middle = net.layer2(features)
+        return middle, net.layer4(net.layer3(middle))
+
 
 def resnet18_backbone(*, pretrained=False):
     return nn.Sequential(ResNetFeatures(pretrained), nn.Linear(512, 256), nn.ReLU())
 
 
+def convolution(input_channels, output_channels, kernel, batch_norm):
+    layers = [nn.Conv2d(
+        input_channels, output_channels, kernel, padding=kernel // 2, bias=not batch_norm,
+    )]
+    if batch_norm:
+        layers.append(nn.BatchNorm2d(output_channels))
+    return layers
+
+
+class ResidualPair(nn.Sequential):
+    def __init__(self, channels, kernel, batch_norm):
+        super().__init__(
+            *convolution(channels, channels, kernel, batch_norm), nn.ReLU(),
+            *convolution(channels, channels, kernel, batch_norm),
+        )
+
+    def forward(self, inputs):
+        return (inputs + super().forward(inputs)).relu()
+
+
 class OutfitCNN(nn.Module):
-    def __init__(self, experiment, *, stem_kernel=3, stage_depths=(1, 1, 1, 1)):
+    def __init__(self, experiment, *, stem_kernel=3, stage_depths=(1, 1, 1, 1),
+                 stage_kernels=None, widths=(32, 64, 128, 256), batch_norm=False,
+                 residual=False, backbone=None):
         super().__init__()
         if experiment not in EXPERIMENTS:
             raise ValueError(f"Unknown experiment: {experiment}")
         self.experiment = experiment
 
-        backbone = []
-        channels = (3, 32, 64, 128, 256)
-        for stage, (input_channels, output_channels, depth) in enumerate(
-            zip(channels[:-1], channels[1:], stage_depths, strict=True)
-        ):
-            kernel = stem_kernel if stage == 0 else 3
-            backbone.extend((
-                nn.Conv2d(input_channels, output_channels, kernel_size=kernel, padding=kernel // 2),
-                nn.ReLU(),
-            ))
-            for _ in range(depth - 1):
-                backbone.extend((nn.Conv2d(output_channels, output_channels, 3, padding=1), nn.ReLU()))
-            backbone.append(nn.MaxPool2d(kernel_size=2))
-        self.backbone = nn.Sequential(*backbone, nn.AdaptiveAvgPool2d(1), nn.Flatten(1))
+        if backbone is None:
+            layers = []
+            channels = (3, *widths)
+            kernels = stage_kernels if stage_kernels is not None else (stem_kernel, 3, 3, 3)
+            for input_channels, output_channels, depth, kernel in zip(
+                channels[:-1], channels[1:], stage_depths, kernels, strict=True
+            ):
+                layers.extend((*convolution(input_channels, output_channels, kernel, batch_norm), nn.ReLU()))
+                repeat_kernel = kernel if stage_kernels is not None else 3
+                repeats = depth - 1
+                if residual:
+                    layers.extend(ResidualPair(output_channels, repeat_kernel, batch_norm) for _ in range(repeats // 2))
+                    repeats %= 2
+                for _ in range(repeats):
+                    layers.extend((*convolution(output_channels, output_channels, repeat_kernel, batch_norm), nn.ReLU()))
+                layers.append(nn.MaxPool2d(kernel_size=2))
+            layers.extend((nn.AdaptiveAvgPool2d(1), nn.Flatten(1)))
+            if widths[-1] != 256:
+                layers.extend((nn.Linear(widths[-1], 256), nn.ReLU()))
+            backbone = nn.Sequential(*layers)
+        self.backbone = backbone
 
         self.style_features = self.style_output = None
         self.score_features = self.score_output = None
@@ -64,7 +100,9 @@ class OutfitCNN(nn.Module):
             self.score_output = nn.Linear(128 if experiment == 4 else 64, 1)
 
     def forward(self, images):
-        features = self.backbone(images)
+        return self.predict(self.backbone(images))
+
+    def predict(self, features):
         style = self.style_features(features) if self.style_features is not None else None
         score = self.score_features(features) if self.score_features is not None else None
 
