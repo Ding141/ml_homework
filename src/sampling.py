@@ -1,9 +1,9 @@
 import torch
 from torch.nn import functional as F
 
-from dataset import STYLES, prepare_images
+from dataset import prepare_images
 from model import ResNetFeatures
-from training import SEED
+from settings import SEED, STYLES
 
 
 def _extract_features(encoder, split, amp):

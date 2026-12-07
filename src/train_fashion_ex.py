@@ -1,19 +1,16 @@
 import argparse
-import csv
-import json
-import os
 import time
-from pathlib import Path
 
 import torch
 from torch.utils.data import Subset
 
-from dataset import EXPANDED_DATA_ROOT, STYLES, FashionDataset, stratified_indices
-from metrics import classification_metrics
-from model import OutfitCNN, resnet18_backbone
+from dataset import FashionDataset, stratified_indices
+from metrics import write_classification
+from model import OutfitModel, resnet18_backbone
+from records import read_csv, write_csv, write_json, write_predictions
+from settings import DEFAULT_OUTPUT, EXPANDED_DATA_ROOT, LEARNING_RATE, SEED
 from training import (
-    DEFAULT_OUTPUT, LEARNING_RATE, SEED, cache_split, configure_device, fit_model,
-    run_epoch, save_weights, write_csv, write_predictions,
+    cache_split, configure_device, fit_model, parse_training_args, run_epoch, save_weights,
 )
 
 
@@ -22,7 +19,7 @@ BACKBONES = {"cnn": "Four-layer CNN", "resnet18": "ResNet-18"}
 
 
 def make_model(backbone):
-    model = OutfitCNN(EXPERIMENT)
+    model = OutfitModel(EXPERIMENT)
     if backbone == "resnet18":
         model.backbone = resnet18_backbone()
     return model
@@ -60,15 +57,7 @@ def fit(backbone, training, validation, test, test_dataset, args, device, amp):
     save_weights(directory / "selected.pt", model, fitted.epoch, backbone=backbone)
     measured, predictions = run_epoch(model, test, amp, batch_size=args.batch_size)
     write_predictions(directory / "test_predictions.csv", test_dataset, args.data_root, predictions)
-    _, matrix, styles = classification_metrics(test[1].cpu().numpy(), predictions["style"])
-    with (directory / "per_style.csv").open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        writer.writerow(("style", "support", "precision", "recall", "f1"))
-        writer.writerows((style, *metrics) for style, metrics in styles.items())
-    with (directory / "confusion.csv").open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        writer.writerow(("true / predicted", *STYLES))
-        writer.writerows((style, *counts) for style, counts in zip(STYLES, matrix))
+    write_classification(directory, test[1].cpu().numpy(), predictions["style"])
     summary = {
         "dataset": args.data_root.name, "backbone": backbone, "selected_epoch": fitted.epoch,
         "epochs_run": fitted.epochs_run, "batch_size": args.batch_size, "train_images": len(training[0]),
@@ -78,13 +67,13 @@ def fit(backbone, training, validation, test, test_dataset, args, device, amp):
         "seconds": round(time.perf_counter() - training_start, 3),
         "peak_allocated_mib": round(torch.cuda.max_memory_allocated(device) / 2**20, 1) if device.type == "cuda" else None,
     }
-    (directory / "run.json").write_text(json.dumps({
+    write_json(directory / "run.json", {
         **summary, "seed": SEED, "optimizer": "Adam", "learning_rate": LEARNING_RATE,
         "initialization": "random", "experiment": EXPERIMENT,
         "selection": "validation macro_f1 - mae / 9",
         "precision": "bf16 autocast" if amp else "float32",
         "device": torch.cuda.get_device_name(device) if device.type == "cuda" else str(device),
-    }, indent=2) + "\n", encoding="utf-8")
+    })
     print(f"  {backbone} test at epoch {fitted.epoch}  "
           + "  ".join(f"{name}={value:.4f}" for name, value in measured.items()), flush=True)
     return summary
@@ -104,8 +93,7 @@ def plot_history(output, summaries):
     fig, axes = plt.subplots(2, 2, figsize=(10, 6.6), sharey="row", layout="constrained")
     for summary in summaries:
         name = summary["backbone"]
-        with (output / name / "metrics.csv").open(newline="", encoding="utf-8") as file:
-            rows = list(csv.DictReader(file))
+        rows = read_csv(output / name / "metrics.csv")
         epoch = summary["selected_epoch"]
         for axis, (metric, title) in zip(axes.flat, panels):
             history = [float(row[metric]) for row in rows]
@@ -121,17 +109,14 @@ def plot_history(output, summaries):
 
 def main():
     parser = argparse.ArgumentParser(description="Train the four-layer CNN and ResNet-18 from scratch.")
-    parser.add_argument("--data-root", type=Path, default=EXPANDED_DATA_ROOT)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT / "fashion_ex")
     parser.add_argument("--models", nargs="+", choices=BACKBONES, default=list(BACKBONES))
-    parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--patience", type=int, default=8)
-    parser.add_argument("--batch-size", type=int, default=384)
-    parser.add_argument("--workers", type=int, default=min(12, os.cpu_count() or 1))
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    args = parser.parse_args()
-    if min(args.epochs, args.patience, args.batch_size) < 1 or args.workers < 0:
-        parser.error("epochs, patience and batch-size must be positive, and workers must be nonnegative")
+    args = parse_training_args(
+        parser, data_root=EXPANDED_DATA_ROOT, output_dir=DEFAULT_OUTPUT / "fashion_ex",
+        epochs=30, batch_size=384, workers=12,
+    )
+    if args.patience < 1:
+        parser.error("patience must be positive")
     device, amp = configure_device(args.device)
 
     start = time.perf_counter()

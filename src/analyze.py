@@ -10,20 +10,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import PercentFormatter
 
-from dataset import DEFAULT_DATA_ROOT, STYLES, STYLE_INDEX, FashionDataset
 from metrics import classification_metrics
-from model import EXPERIMENTS
-from training import DEFAULT_OUTPUT
+from records import read_csv
+from settings import DEFAULT_DATA_ROOT, DEFAULT_OUTPUT, EXPERIMENTS, SCORE_METRICS, STYLES, STYLE_INDEX
 
 
 COLORS = {1: "#1e63a7", 2: "#1e63a7", 3: "#17806a", 4: "#b45819", 5: "#98549d"}
-COMPARISON_METRICS = ("accuracy", "macro_f1", "mae", "rmse", "acc_at_1")
 BASELINE_EPOCH = 30
-
-
-def read_csv(path):
-    with path.open(newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
 
 
 def plot_curves(output, runs, metric, label, filename, *, percentage=False):
@@ -87,9 +80,12 @@ def plot_data_distribution(output, data_root):
     fig, axes = plt.subplots(1, 2, figsize=(10.2, 4), layout="constrained")
     width = 0.39
     for offset, split, color in ((-width / 2, "train", "#1e63a7"), (width / 2, "test", "#17806a")):
-        samples = FashionDataset(data_root, split).samples
-        styles = np.bincount([style for _, style, _ in samples], minlength=len(STYLES))
-        scores = np.bincount([int(score) for _, _, score in samples], minlength=11)[1:]
+        manifest = data_root / f"{split}.csv"
+        samples = read_csv(manifest)
+        if not samples:
+            raise ValueError(f"Empty dataset: {manifest}")
+        styles = np.bincount([STYLE_INDEX[row["style"]] for row in samples], minlength=len(STYLES))
+        scores = np.bincount([int(float(row["fashion_score"])) for row in samples], minlength=11)[1:]
         for axis, counts in zip(axes, (styles, scores)):
             axis.bar(np.arange(len(counts)) + offset, counts / len(samples), width, color=color, label=split.title())
             axis.yaxis.set_major_formatter(PercentFormatter(xmax=1))
@@ -119,11 +115,11 @@ def make_results(output, data_root):
 
     with (output / "comparison.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow(("experiment", "model", "epoch", *COMPARISON_METRICS, "parameters", "seconds"))
+        writer.writerow(("experiment", "model", "epoch", *SCORE_METRICS, "parameters", "seconds"))
         for exp, (rows, metadata) in runs.items():
             final = rows[-1]
             writer.writerow((exp, EXPERIMENTS[exp], final["epoch"],
-                             *(final[f"test_{key}"] for key in COMPARISON_METRICS),
+                             *(final[f"test_{key}"] for key in SCORE_METRICS),
                              metadata["parameters"], metadata["seconds"]))
 
     with (output / "per_style.csv").open("w", newline="", encoding="utf-8") as file:

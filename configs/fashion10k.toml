@@ -1,4 +1,5 @@
 [groups]
+vit = ["vit_tiny_scratch", "vit_tiny_frozen", "vit_tiny_finetune"]
 kernels = ["cnn4", "stem5", "kernel5", "kernel7", "front7", "mlp", "kernel5_matched", "kernel7_matched"]
 depth = ["cnn4", "depth7", "depth8", "depth12", "depth16", "depth12_bn", "depth12_res"]
 regularization = ["adamw", "augment", "dropout", "decay", "regularized"]
@@ -172,3 +173,21 @@ tune_blocks = 2
 [experiments.ae_mask25]
 extends = "ae"
 mask_ratio = 0.25
+
+[experiments.vit_tiny_scratch]
+backbone = "vit_tiny"
+optimizer = "adamw"
+encoder_learning_rate = 0.0002
+warmup_epochs = 3
+augment = true
+dropout = 0.1
+weight_decay = 0.05
+
+[experiments.vit_tiny_frozen]
+extends = "vit_tiny_scratch"
+pretrained = true
+frozen = true
+
+[experiments.vit_tiny_finetune]
+extends = "vit_tiny_scratch"
+pretrained = true

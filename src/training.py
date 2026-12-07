@@ -3,21 +3,31 @@ import math
 import os
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
-from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
-from dataset import IMAGE_SIZE, PROJECT_ROOT, STYLES, prepare_images
-from metrics import classification_metrics, regression_metrics
+from dataset import prepare_images
+from metrics import classification_metrics, regression_metrics, selection_score
+from settings import BATCH_SIZE, IMAGE_SIZE, SCORE_METRICS, SEED, STYLES
 
 
-DEFAULT_OUTPUT = PROJECT_ROOT / "runs"
-SEED = 42
-BATCH_SIZE = 64
-LEARNING_RATE = 1e-3
-METRICS = ("loss", "cross_entropy", "mse", "accuracy", "macro_f1", "mae", "rmse", "acc_at_1")
+METRICS = ("loss", "cross_entropy", "mse", *SCORE_METRICS)
+
+
+def parse_training_args(parser, *, data_root, output_dir, epochs, batch_size, workers=8):
+    parser.add_argument("--data-root", type=Path, default=data_root)
+    parser.add_argument("--output-dir", type=Path, default=output_dir)
+    parser.add_argument("--epochs", type=int, default=epochs)
+    parser.add_argument("--batch-size", type=int, default=batch_size)
+    parser.add_argument("--workers", type=int, default=min(workers, os.cpu_count() or 1))
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = parser.parse_args()
+    if min(args.epochs, args.batch_size) < 1 or args.workers < 0:
+        parser.error("epochs and batch-size must be positive, and workers must be nonnegative")
+    return args
 
 
 def configure_device(name):
@@ -99,20 +109,20 @@ def run_epoch(model, split, amp, optimizer=None, order_generator=None, flip_gene
 
             losses = {}
             if logits is not None:
-                losses["cross_entropy"] = nn.functional.cross_entropy(logits.float(), targets)
+                losses["cross_entropy"] = F.cross_entropy(logits.float(), targets)
                 style_batches.append(logits.detach().argmax(dim=1))
             if normalized_scores is not None:
-                losses["mse"] = nn.functional.mse_loss(normalized_scores, score_targets)
+                losses["mse"] = F.mse_loss(normalized_scores, score_targets)
                 score_batches.append(normalized_scores.detach() * 9.0 + 1.0)
             auxiliary = sum(auxiliary_losses.values())
             loss = sum(losses.values()) + auxiliary
             if training:
                 objective = loss
-                if logits is not None and style_weights is not None:
-                    weighted_ce = nn.functional.cross_entropy(logits.float(), targets, weight=style_weights)
-                    objective = weighted_ce + score_weight * losses.get("mse", 0.0) + auxiliary
-                elif normalized_scores is not None and score_weight != 1.0:
-                    objective = losses.get("cross_entropy", 0.0) + score_weight * losses["mse"] + auxiliary
+                if style_weights is not None or score_weight != 1.0:
+                    style_loss = losses.get("cross_entropy", 0.0)
+                    if logits is not None and style_weights is not None:
+                        style_loss = F.cross_entropy(logits.float(), targets, weight=style_weights)
+                    objective = style_loss + score_weight * losses.get("mse", 0.0) + auxiliary
                 objective.backward()
                 optimizer.step()
 
@@ -133,18 +143,6 @@ def run_epoch(model, split, amp, optimizer=None, order_generator=None, flip_gene
         predictions["score"] = torch.cat(score_batches).cpu().numpy()
         metrics.update(regression_metrics(scores[order].cpu().numpy(), predictions["score"]))
     return metrics, predictions
-
-
-def write_predictions(path, dataset, data_root, predictions, *, indices=None):
-    samples = dataset.samples if indices is None else (dataset.samples[index] for index in indices)
-    with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        writer.writerow(("image_path", "style", "predicted_style", "fashion_score", "predicted_score"))
-        for index, (image_path, style, score) in enumerate(samples):
-            predicted_style = STYLES[predictions["style"][index]] if "style" in predictions else ""
-            predicted_score = float(predictions["score"][index]) if "score" in predictions else ""
-            writer.writerow((image_path.relative_to(data_root).as_posix(), STYLES[style],
-                             predicted_style, score, predicted_score))
 
 
 @dataclass
@@ -193,7 +191,7 @@ def fit_model(model, optimizer, training, output, epochs, amp, *, evaluation=Non
                 measured, guesses = run_epoch(model, evaluation, amp, batch_size=batch_size)
                 row.update({f"{split}_{key}": value for key, value in measured.items()})
                 if select:
-                    objective = float(measured["macro_f1"] - measured["mae"] / 9)
+                    objective = selection_score(measured)
                     if not math.isfinite(objective):
                         raise FloatingPointError(f"Invalid validation metrics at epoch {epoch}")
                     row["objective"] = objective
@@ -233,10 +231,3 @@ def save_weights(path, model, epoch, **metadata):
         "model_state_dict": {key: value.detach().cpu() for key, value in model.state_dict().items()},
     }, staged)
     staged.replace(path)
-
-
-def write_csv(path, rows):
-    with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)

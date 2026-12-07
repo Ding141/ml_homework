@@ -1,6 +1,10 @@
 import numpy as np
 
-from dataset import STYLES
+from records import write_csv
+from settings import STYLES
+
+
+STYLE_FIELDS = ("style", "support", "precision", "recall", "f1")
 
 
 def classification_metrics(targets, predictions):
@@ -24,3 +28,19 @@ def regression_metrics(targets, predictions):
         "rmse": np.sqrt(np.mean(errors**2)),
         "acc_at_1": (errors <= 1.0).mean(),
     }
+
+
+def selection_score(metrics):
+    return float(metrics["macro_f1"] - metrics["mae"] / 9)
+
+
+def write_classification(directory, targets, predictions):
+    _, matrix, per_style = classification_metrics(targets, predictions)
+    write_csv(directory / "per_style.csv", (
+        dict(zip(STYLE_FIELDS, (style, *values))) for style, values in per_style.items()
+    ), fields=STYLE_FIELDS)
+    columns = ("true / predicted", *STYLES)
+    write_csv(directory / "confusion.csv", (
+        dict(zip(columns, (style, *counts))) for style, counts in zip(STYLES, matrix)
+    ), fields=columns)
+    return per_style

@@ -1,5 +1,4 @@
 import argparse
-import csv
 import json
 import shutil
 from pathlib import Path
@@ -11,17 +10,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
-from fashion10k import DEFAULT_CONFIG, METRICS, load_experiments
-from training import DEFAULT_OUTPUT, write_csv
+from records import read_csv, write_csv
+from settings import DEFAULT_CONFIG, DEFAULT_OUTPUT, SCORE_METRICS, load_experiments
 
 
-SUMMARY_METRICS = (*METRICS, "objective", "formal_recall", "sports_recall", "hard_accuracy",
+SUMMARY_METRICS = (*SCORE_METRICS, "objective", "formal_recall", "sports_recall", "hard_accuracy",
                    "low_mae", "high_mae", "predicted_score_std", "selected_epoch", "seconds", "peak_allocated_mib")
-
-
-def read_csv(path):
-    with path.open(newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
 
 
 def collect(path, split, group_names):
@@ -60,15 +54,6 @@ def collect(path, split, group_names):
     return runs, summaries, styles, history, predictions
 
 
-def write_union(path, rows):
-    if rows:
-        fields = list(dict.fromkeys(key for row in rows for key in row))
-        with path.open("w", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=fields)
-            writer.writeheader()
-            writer.writerows(rows)
-
-
 def plot_validation(path, rows):
     fig, axes = plt.subplots(1, 2, figsize=(9, max(5, 0.26 * len(rows) + 1.1)), sharey=True, layout="constrained")
     positions = range(len(rows))
@@ -85,21 +70,22 @@ def plot_validation(path, rows):
     plt.close(fig)
 
 
-def plot_depth(path, history):
+def plot_curves(path, history, variants, measurements):
     fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.1), layout="constrained")
-    for name in ("cnn4", "depth7", "depth12", "depth16", "depth12_bn", "depth12_res"):
+    for name in variants:
         rows = [row for row in history if row["variant"] == name and row["phase"] == "supervised"]
         epochs = sorted({int(row["epoch"]) for row in rows})
-        for axis, key in zip(axes, ("train_cross_entropy", "validation_macro_f1")):
+        for axis, (key, _) in zip(axes, measurements):
             if epochs:
                 axis.plot(epochs, [
                     mean(float(row[key]) for row in rows if int(row["epoch"]) == epoch) for epoch in epochs
                 ], label=name)
-    for axis, title in zip(axes, ("Training cross-entropy", "Validation Macro-F1")):
+    for axis, (key, title) in zip(axes, measurements):
         axis.set(xlabel="Epoch", ylabel=title)
         axis.grid(color="#d7e1e7", alpha=0.65)
         axis.spines[["top", "right"]].set_visible(False)
-    axes[1].yaxis.set_major_formatter(PercentFormatter(xmax=1))
+        if key.endswith("macro_f1"):
+            axis.yaxis.set_major_formatter(PercentFormatter(xmax=1))
     axes[0].legend(frameon=False, ncols=2, fontsize=8)
     fig.savefig(path, dpi=165)
     plt.close(fig)
@@ -119,14 +105,25 @@ def main():
         runs, summaries, styles, history, predictions = collect(args.runs / split, split, memberships)
         if not runs:
             continue
-        write_union(args.output / f"{split}_runs.csv", runs)
+        write_csv(args.output / f"{split}_runs.csv", runs)
         write_csv(args.output / f"{split}_comparison.csv", summaries)
-        write_union(args.output / f"{split}_per_style.csv", styles)
-        write_union(args.output / f"{split}_history.csv", history)
-        write_union(args.output / f"{split}_predictions.csv", predictions)
+        write_csv(args.output / f"{split}_per_style.csv", styles)
+        write_csv(args.output / f"{split}_history.csv", history)
+        write_csv(args.output / f"{split}_predictions.csv", predictions)
         if split == "validation":
             plot_validation(args.output / "validation_tradeoffs.png", summaries)
-            plot_depth(args.output / "depth_curves.png", history)
+            recorded = {row["variant"] for row in summaries}
+            if recorded.intersection(set(groups.get("depth", ())) - {"cnn4"}):
+                plot_curves(
+                    args.output / "depth_curves.png", history,
+                    ("cnn4", "depth7", "depth12", "depth16", "depth12_bn", "depth12_res"),
+                    (("train_cross_entropy", "Training cross-entropy"), ("validation_macro_f1", "Validation Macro-F1")),
+                )
+            if recorded.intersection(groups.get("vit", ())):
+                plot_curves(
+                    args.output / "vit_curves.png", history, groups["vit"],
+                    (("validation_macro_f1", "Validation Macro-F1"), ("validation_mae", "Validation MAE (points)")),
+                )
     if (args.runs / "batch_benchmark.csv").is_file():
         shutil.copyfile(args.runs / "batch_benchmark.csv", args.output / "batch_benchmark.csv")
 

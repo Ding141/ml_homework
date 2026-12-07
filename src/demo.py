@@ -9,9 +9,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 
-from dataset import IMAGE_SIZE, PROJECT_ROOT, STYLES, prepare_images, read_rgb, resize_image
-from model import OutfitCNN, resnet18_backbone
-from training import DEFAULT_OUTPUT, configure_device
+from dataset import prepare_images, read_rgb, resize_image
+from model import model_for_checkpoint
+from settings import DEFAULT_OUTPUT, PROJECT_ROOT, STYLES
+from training import configure_device
 
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -37,27 +38,9 @@ def collect_images(inputs):
 def predict(paths, checkpoint_path, device):
     device, amp = configure_device(device)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-    if checkpoint["experiment"] not in (3, 4, 5) or tuple(checkpoint["styles"]) != STYLES:
-        raise ValueError("The demo requires a compatible two-task checkpoint")
+    model = model_for_checkpoint(checkpoint)
     image_size = checkpoint["image_size"]
     keep_aspect = checkpoint.get("keep_aspect", False)
-    if "fashion10k_config" in checkpoint:
-        from fashion10k_models import Experiment, build_model
-
-        config = Experiment(**checkpoint["fashion10k_config"])
-        if (config.image_size, config.keep_aspect) != (image_size, keep_aspect):
-            raise ValueError("Checkpoint preprocessing metadata disagrees with the model configuration")
-        model = build_model(config, initialize=False)
-    elif image_size != IMAGE_SIZE:
-        raise ValueError("The demo requires a compatible image size for a legacy checkpoint")
-    elif "variant" in checkpoint:
-        from improve import make_model
-
-        model = make_model(checkpoint["variant"])
-    else:
-        model = OutfitCNN(checkpoint["experiment"])
-        if checkpoint.get("backbone") == "resnet18":
-            model.backbone = resnet18_backbone()
     model.to(device=device, memory_format=torch.channels_last)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()

@@ -1,9 +1,0 @@
-variant,style,support,precision,recall,f1
-deep7,Bohemian,100,0.0,0.0,0.0
-deep7,Casual,214,0.23777777777777778,1.0,0.38420107719928187
-deep7,Chic,201,0.0,0.0,0.0
-deep7,Classic,114,0.0,0.0,0.0
-deep7,Formal,25,0.0,0.0,0.0
-deep7,Sports,18,0.0,0.0,0.0
-deep7,Urban,105,0.0,0.0,0.0
-deep7,Vintage,123,0.0,0.0,0.0

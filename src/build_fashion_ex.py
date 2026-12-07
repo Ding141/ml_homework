@@ -1,5 +1,4 @@
 import argparse
-import csv
 import errno
 import gzip
 import hashlib
@@ -16,10 +15,9 @@ from pathlib import Path
 
 import numpy as np
 
-from dataset import (
-    DEFAULT_DATA_ROOT, EXPANDED_DATA_ROOT, STYLE_INDEX, STYLES, read_rgb, stratified_indices,
-)
-from training import SEED
+from dataset import read_rgb, stratified_indices
+from records import read_csv, write_csv
+from settings import DEFAULT_DATA_ROOT, EXPANDED_DATA_ROOT, SEED, STYLES, STYLE_INDEX
 
 
 TAG_STYLES = {32: "Bohemian", 47: "Casual", 49: "Chic", 51: "Classic",
@@ -48,18 +46,6 @@ class ImageSource:
     photo: Photo
     path: Path
     origin: str
-
-
-def read_rows(path):
-    with path.open(newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
-
-
-def write_rows(path, fields, rows):
-    with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def eligible_photos(metadata):
@@ -97,7 +83,7 @@ def read_reference(root, mapping, photos):
 
     references = {}
     for split in ("train", "test"):
-        rows = read_rows(root / f"{split}.csv")
+        rows = read_csv(root / f"{split}.csv")
         _, validation_indices = stratified_indices([STYLE_INDEX[row["style"]] for row in rows], SEED)
         validation = set(validation_indices.tolist()) if split == "train" else set()
         for index, (row, record) in enumerate(zip(rows, mapped[split], strict=True)):
@@ -227,8 +213,8 @@ def publish(output, splits, references):
                 "source": image.origin, "rgb_sha256": digest,
                 "fashion10k_image": reference.path.name if reference else "",
             })
-        write_rows(output / f"{split}.csv", MANIFEST_FIELDS, manifest)
-    write_rows(output / "provenance.csv", list(provenance[0]), provenance)
+        write_csv(output / f"{split}.csv", manifest, fields=MANIFEST_FIELDS)
+    write_csv(output / "provenance.csv", provenance)
 
 
 def build(args):

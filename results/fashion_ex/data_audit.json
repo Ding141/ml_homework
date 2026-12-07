@@ -1,0 +1,53 @@
+{
+  "seed": 42,
+  "original_rows": 144169,
+  "eligible_labels": 73163,
+  "available_images": 73163,
+  "missing_images": 0,
+  "unreadable_images": 1,
+  "conflicting_duplicate_images": 29,
+  "other_duplicate_images_removed": 4,
+  "total": 73129,
+  "source_counts": {
+    "Fashion144k": 45380,
+    "StyleNet": 17749,
+    "Fashion10k": 10000
+  },
+  "splits": {
+    "train": 64917,
+    "test": 1000,
+    "validation": 7212
+  },
+  "by_style": {
+    "train": {
+      "Bohemian": 5037,
+      "Casual": 21349,
+      "Chic": 20053,
+      "Classic": 5864,
+      "Formal": 835,
+      "Sports": 442,
+      "Urban": 4602,
+      "Vintage": 6735
+    },
+    "test": {
+      "Bohemian": 111,
+      "Casual": 237,
+      "Chic": 223,
+      "Classic": 127,
+      "Formal": 28,
+      "Sports": 20,
+      "Urban": 117,
+      "Vintage": 137
+    },
+    "validation": {
+      "Bohemian": 560,
+      "Casual": 2372,
+      "Chic": 2228,
+      "Classic": 651,
+      "Formal": 92,
+      "Sports": 50,
+      "Urban": 511,
+      "Vintage": 748
+    }
+  }
+}

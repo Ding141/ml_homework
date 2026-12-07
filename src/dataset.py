@@ -6,13 +6,7 @@ import torch
 from PIL import Image, ImageOps
 from torch.utils.data import Dataset
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATA_ROOT = PROJECT_ROOT / "datasets" / "fashion10k"
-EXPANDED_DATA_ROOT = DEFAULT_DATA_ROOT.with_name("fashion_ex")
-IMAGE_SIZE = 128
-STYLES = ("Bohemian", "Casual", "Chic", "Classic", "Formal", "Sports", "Urban", "Vintage")
-STYLE_INDEX = {style: index for index, style in enumerate(STYLES)}
+from settings import IMAGE_SIZE, STYLES, STYLE_INDEX
 
 
 def stratified_indices(styles, seed):

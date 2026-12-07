@@ -1,11 +1,9 @@
 import argparse
-import csv
 import hashlib
 import json
 import math
 import os
 import time
-import tomllib
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -15,33 +13,27 @@ import torch
 import torchvision
 from filelock import FileLock
 
-from dataset import DEFAULT_DATA_ROOT, PROJECT_ROOT, STYLES, FashionDataset, stratified_indices
-from fashion10k_models import DINO_REVISION, Experiment, build_model, inference_macs, pixel_decoder, reconstruction_batch
-from metrics import classification_metrics
+from dataset import FashionDataset, stratified_indices
+from metrics import selection_score, write_classification
+from model import DINO_REVISION, build_model, inference_macs, pixel_decoder, reconstruction_batch
+from records import write_json, write_predictions
 from sampling import class_order, curriculum_order, curriculum_scores
-from training import (
-    DEFAULT_OUTPUT, SEED, cache_split, configure_device, fit_model, make_augmentation, run_epoch,
-    save_weights, select_data, write_csv, write_predictions,
+from settings import (
+    DEFAULT_CONFIG, DEFAULT_DATA_ROOT, DEFAULT_OUTPUT, SCORE_METRICS, SEED, STYLES,
+    Experiment, load_experiments,
 )
+from training import (
+    cache_split, configure_device, fit_model, make_augmentation, parse_training_args,
+    run_epoch, save_weights, select_data,
+)
+from vit import DEIT_TINY_WEIGHTS
 
 
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "fashion10k.toml"
-METRICS = ("accuracy", "macro_f1", "mae", "rmse", "acc_at_1")
-
-
-def load_experiments(path):
-    with path.open("rb") as file:
-        spec = tomllib.load(file)
-    definitions = spec["experiments"]
-
-    def properties(name, parents=()):
-        if name in parents:
-            raise ValueError(f"Recursive experiment inheritance: {' -> '.join((*parents, name))}")
-        fields = dict(definitions[name])
-        parent = fields.pop("extends", None)
-        return {**(properties(parent, (*parents, name)) if parent else {}), **fields}
-
-    return spec["groups"], {name: Experiment(**properties(name)) for name in definitions}
+PRETRAINED_WEIGHTS = {
+    "resnet18": "ResNet18_Weights.IMAGENET1K_V1",
+    "dinov2": f"DINOv2 ViT-S/14 LVD-142M ({DINO_REVISION})",
+    "vit_tiny": DEIT_TINY_WEIGHTS,
+}
 
 
 def matches_settings(record, settings, config):
@@ -65,11 +57,15 @@ def completed_run(folder, settings, config):
 def optimizer_for(model, config, device, extra_parameters=()):
     parameters = [parameter for parameter in model.parameters() if parameter.requires_grad]
     parameters.extend(extra_parameters)
-    if config.backbone in {"resnet18", "dinov2"} and not config.frozen:
+    encoder_lr = config.encoder_learning_rate
+    default_scales = {"resnet18": 0.3, "dinov2": 0.05}
+    if encoder_lr is None and config.backbone in default_scales:
+        encoder_lr = config.learning_rate * default_scales[config.backbone]
+    if encoder_lr is not None and not config.frozen:
         encoder = [parameter for parameter in model.backbone.features.parameters() if parameter.requires_grad]
         encoder_ids = {id(parameter) for parameter in encoder}
         parameters = [
-            {"params": encoder, "lr": config.learning_rate * (0.05 if config.backbone == "dinov2" else 0.3)},
+            {"params": encoder, "lr": encoder_lr},
             {"params": [parameter for parameter in parameters if id(parameter) not in encoder_ids]},
         ]
     optimizer = torch.optim.AdamW if config.optimizer == "adamw" else torch.optim.Adam
@@ -111,7 +107,19 @@ def train_experiment(model, config, training, validation, folder, settings, amp,
         scores = torch.rand(len(training[1]), device=device, generator=generator)
         ranking = class_order(training[1], scores)
 
+    optimizer = optimizer_for(model, config, device)
+    initial_rates = [group["lr"] for group in optimizer.param_groups]
+    warmup = min(config.warmup_epochs, supervised_budget)
+
     def epoch_options(epoch, rng):
+        if warmup:
+            if epoch <= warmup:
+                factor = epoch / warmup
+            else:
+                progress = (epoch - warmup) / (supervised_budget - warmup)
+                factor = 0.05 + 0.95 * (1 + math.cos(math.pi * progress)) / 2
+            for group, initial_rate in zip(optimizer.param_groups, initial_rates, strict=True):
+                group["lr"] = initial_rate * factor
         options = {}
         if config.balance == "sampling":
             options["sample_order"] = torch.multinomial(
@@ -130,7 +138,7 @@ def train_experiment(model, config, training, validation, folder, settings, amp,
 
     epochs = settings["supervised_epochs"]
     fitted = fit_model(
-        model, optimizer_for(model, config, device), training, folder, epochs, amp,
+        model, optimizer, training, folder, epochs, amp,
         evaluation=validation, patience=epochs, batch_size=batch_size, augment=augmentation,
         style_weights=weights if config.balance == "loss" else None, score_weight=config.score_weight,
         seed=seed, epoch_options=epoch_options,
@@ -143,15 +151,7 @@ def write_evaluation(folder, split, predictions, hard):
     labels = split[1].cpu().numpy()
     scores = split[2].cpu().numpy()
     predictions_style = predictions["style"]
-    _, matrix, per_style = classification_metrics(labels, predictions_style)
-    write_csv(folder / "per_style.csv", [
-        dict(zip(("style", "support", "precision", "recall", "f1"), (style, *measures)))
-        for style, measures in per_style.items()
-    ])
-    with (folder / "confusion.csv").open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        writer.writerow(("true / predicted", *STYLES))
-        writer.writerows((style, *row) for style, row in zip(STYLES, matrix))
+    per_style = write_classification(folder, labels, predictions_style)
     errors = np.abs(scores - predictions["score"])
     summary = {
         "formal_recall": float(per_style["Formal"][2]),
@@ -188,17 +188,11 @@ def fit_one(name, config, folder, settings, training, evaluation, dataset, indic
                  image_size=config.image_size, keep_aspect=config.keep_aspect, seed=settings["seed"])
     write_predictions(folder / "predictions.csv", dataset, root, predictions, indices=indices)
     details = write_evaluation(folder, evaluation, predictions, hard)
-    pretrained_weights = None
-    if config.pretrained:
-        pretrained_weights = (
-            f"DINOv2 ViT-S/14 LVD-142M ({DINO_REVISION})" if config.backbone == "dinov2"
-            else "ResNet18_Weights.IMAGENET1K_V1"
-        )
     summary = {
         "variant": name, **settings, "selected_epoch": fitted.epoch, "epochs_run": fitted.epochs_run,
         "training_images": len(training[1]), "evaluation_images": len(evaluation[1]),
-        **{key: float(metrics[key]) for key in METRICS}, **details,
-        "objective": float(metrics["macro_f1"] - metrics["mae"] / 9),
+        **{key: float(metrics[key]) for key in SCORE_METRICS}, **details,
+        "objective": selection_score(metrics),
         "parameters": sum(parameter.numel() for parameter in model.parameters()),
         "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
         "inference_macs": macs, "seconds": round(fitted.seconds + pretrain_seconds, 3),
@@ -208,12 +202,10 @@ def fit_one(name, config, folder, settings, training, evaluation, dataset, indic
         "device": torch.cuda.get_device_name(device) if device.type == "cuda" else str(device),
         "precision": "bf16" if amp else "float32",
         "torch": torch.__version__, "torchvision": torchvision.__version__,
-        "pretrained_weights": pretrained_weights,
+        "pretrained_weights": PRETRAINED_WEIGHTS[config.backbone] if config.pretrained else None,
         "config": asdict(config),
     }
-    staging = folder / "run.json.tmp"
-    staging.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    staging.replace(folder / "run.json")
+    write_json(folder / "run.json", summary)
     print(f"  selected {fitted.epoch} | {settings['split']} F1 {metrics['macro_f1']:.4f} "
           f"| MAE {metrics['mae']:.4f} | {summary['seconds']:.1f}s", flush=True)
 
@@ -257,19 +249,15 @@ def main():
     parser.add_argument("--group", nargs="+")
     parser.add_argument("--variants", nargs="+")
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
-    parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--pretrain-epochs", type=int, default=10)
-    parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT / "fashion10k")
     parser.add_argument("--refit", action="store_true")
-    args = parser.parse_args()
+    args = parse_training_args(
+        parser, data_root=DEFAULT_DATA_ROOT, output_dir=DEFAULT_OUTPUT / "fashion10k", epochs=40, batch_size=128,
+    )
     if not (args.group or args.variants):
         parser.error("select one or more --group or --variants")
-    if min(args.epochs, args.pretrain_epochs, args.batch_size) < 1 or args.workers < 0:
-        parser.error("epochs, pretrain-epochs and batch-size must be positive, and workers must be nonnegative")
+    if args.pretrain_epochs < 1:
+        parser.error("pretrain-epochs must be positive")
 
     groups, experiments = load_experiments(args.config)
     unknown = (set(args.group or []) - groups.keys()) | (set(args.variants or []) - experiments.keys())
